@@ -171,7 +171,6 @@ export function renderPage({ site, stats, bookSizes, assets }) {
       <summary><span>${esc(item.q)}</span>${foldMark}</summary>
       <p>${rich(item.a)}</p>
     </details>`).join("");
-  const specialties = ["Кардиолог-терапевт", "Функциональная диагностика", "УЗИ"];
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -242,6 +241,7 @@ export function renderPage({ site, stats, bookSizes, assets }) {
         <li><a href="#care">Услуги</a></li>
         <li><a href="#about">Обо мне</a></li>
         <li><a href="#studies">Исследования</a></li>
+        <li><a href="#documents">Документы</a></li>
         <li><a href="#path">Путь</a></li>
         <li><a href="#ask">Запись</a></li>
       </ul>
@@ -357,21 +357,11 @@ export function renderPage({ site, stats, bookSizes, assets }) {
         </div>
       </div>
     </section>
-
-    <section class="section" id="employers">
-      <div class="wrap narrow">
-        <h2>Для работодателей</h2>
-        <p class="lede">${esc(specialties.join(" · "))}. ${stats.hours} ч повышения квалификации по удостоверениям.</p>
-        <div class="employer-actions">
-          <a class="btn btn-primary" href="/files/imamgayazova-kardiolog-rezume.pdf" download="imamgayazova-kardiolog-rezume.pdf">Скачать резюме</a>
-        </div>
-      </div>
-    </section>
   </main>
   <footer class="site-footer">
     <div class="wrap">
       <p>${esc(person.fullName)} · ${esc(person.city)}</p>
-      <p><a href="#employers">Работодателям</a> · <a href="/privacy/">Персональные данные</a></p>
+      <p><a href="/files/imamgayazova-kardiolog-rezume.pdf" target="_blank" rel="noopener">Резюме</a> · <a href="/privacy/">Персональные данные</a></p>
     </div>
   </footer>
   <nav class="dock cta-row" aria-label="Быстрые действия">

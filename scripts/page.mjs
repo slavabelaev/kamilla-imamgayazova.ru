@@ -397,16 +397,11 @@ export function renderPage({ site, stats, bookSizes, assets }) {
             ${jobOfferFormMarkup({ email: c.email, telegramHref: c.telegramHref, phoneHref: c.phoneHref, whatsappHref: c.whatsappHref, source: "Публичная страница" })}
           </div>
         </div>
-      </div>` : `<div class="call-grid" id="ask">
-          <div class="call-copy">
-            <h2>Контакты</h2>
-            <p>Позвоните или напишите в Telegram, WhatsApp или на почту.</p>
-            <p class="call-actions"><a class="btn btn-primary" href="${esc(c.phoneHref)}">Позвонить</a></p>
-            <p class="call-note">При неотложном состоянии звоните 103 или 112.</p>
-            <p class="since">В медицине с ${stats.since}. ${stats.hours} ч по удостоверениям о повышении квалификации.</p>
-          </div>
+      </div>` : `<div id="ask">
+          <h2>Контакты</h2>
           <div class="contact-cards">
             ${[
+              ["Телефон", c.phone, c.phoneHref],
               ["Telegram", c.telegram, c.telegramHref],
               ["WhatsApp", c.whatsapp, c.whatsappHref],
               ["Почта", c.email, c.emailHref],

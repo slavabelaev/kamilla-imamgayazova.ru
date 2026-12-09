@@ -53,7 +53,11 @@ const need = [
   ["no contraindication notice", !index.includes("Имеются противопоказания") && !index.includes("необходима консультация специалиста")],
   ["no urgent block", !index.includes("Когда звонить 103") && !index.includes("class=\"notice\"") && !index.includes("Боль в груди, которая не проходит") && index.includes("Как проходит запись и приём") && index.includes("При неотложном состоянии звоните 103 или 112")],
   ["asset versions", index.includes("/assets/css/site.css?v=") && index.includes("/assets/js/public.js?v=") && !index.includes("/assets/js/forms.js?v=") && privacy.includes("/assets/css/site.css?v=")],
-  ["call columns", index.includes('class="call-grid"') && index.includes('class="contact-card"') && css.includes(".call-grid { display: grid;") && css.includes(".call-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }")],
+  ["contact cards", (() => {
+    const block = index.slice(index.indexOf('id="contacts"'), index.indexOf('class="site-footer"'));
+    const labels = [...block.matchAll(/<span>([^<]+)<\/span>/g)].map((match) => match[1]);
+    return block.includes("<h2>Контакты</h2>") && block.includes('class="contact-cards"') && labels.join("|") === "Телефон|Telegram|WhatsApp|Почта|Instagram" && block.includes('href="tel:+79991321509"') && block.includes("class=\"legal-note\"") && !block.includes("Позвоните или напишите") && !block.includes(">Позвонить<") && !block.includes("103 или 112") && !block.includes("В медицине с") && !block.includes("call-grid") && css.includes(".contact-cards { display: grid; gap: 0.7rem; }") && css.includes(".contact-cards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.8rem 1rem; }") && css.includes(".contact-cards .legal-note { grid-column: 1 / -1; }");
+  })()],
   ["timeline", index.includes("class=\"timeline\"") && index.includes("Сейчас")],
   ["patient caption", index.includes("Кардиология — мой осознанный выбор ещё со студенчества.")],
   ["research point", index.includes("Младший научный сотрудник отдела профилактики когнитивных и психоэмоциональных нарушений")],

@@ -150,7 +150,7 @@ document.querySelectorAll(".book").forEach((button) => {
     document.getElementById("book-dialog-why").textContent = button.dataset.why || "";
     bookOpener = button;
     bookDialog.showModal();
-    document.getElementById("book-dialog-close")?.focus();
+    document.getElementById("book-dialog-title")?.focus({ preventScroll: true });
   });
 });
 document.getElementById("book-dialog-close")?.addEventListener("click", () => bookDialog.close());
@@ -201,7 +201,7 @@ function openDocSheet(button) {
   fillDocSheet(button);
   document.documentElement.classList.add("doc-open");
   if (!docSheet.open) docSheet.showModal();
-  docSheetClose?.focus();
+  document.getElementById("doc-sheet-title")?.focus({ preventScroll: true });
 }
 
 document.querySelectorAll("[data-document]").forEach((button) => {

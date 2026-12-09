@@ -13,7 +13,7 @@ const rich = (value) => esc(value).replaceAll("[уточнить]", '<span class
 const stroke = "fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"";
 
 function sheetClose(id) {
-  return `<button class="sheet-x" type="button" id="${id}" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path ${stroke} d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  return `<div class="sheet-foot"><button class="btn btn-ghost sheet-close" type="button" id="${id}">Закрыть</button></div>`;
 }
 
 const ICONS = {
@@ -169,7 +169,8 @@ export function renderPage({ site, stats, bookSizes, assets }) {
       <span class="doc-copy">
         <span class="doc-type">Аккредитация</span>
         <span class="doc-title">${esc(item.specialty)}</span>
-        <span class="doc-year"><span class="doc-badge">Действует</span>${until}</span>
+        <span class="doc-year">${until}</span>
+        <span class="doc-badge">Действует</span>
       </span>
     </button>`;
   }).join("");
@@ -406,28 +407,32 @@ export function renderPage({ site, stats, bookSizes, assets }) {
 
   <dialog class="sheet-dialog doc-sheet" id="doc-sheet" aria-modal="true" aria-labelledby="doc-sheet-title">
     <div class="sheet-panel">
-      <div class="sheet-head">${sheetClose("doc-sheet-close")}</div>
-      <p class="doc-sheet-type" id="doc-sheet-type"></p>
-      <h3 id="doc-sheet-title"></h3>
-      <dl class="doc-sheet-facts">
-        <div><dt>Организация</dt><dd id="doc-sheet-org"></dd></div>
-        <div><dt>Город</dt><dd id="doc-sheet-city"></dd></div>
-        <div><dt>Срок</dt><dd id="doc-sheet-period"></dd></div>
-        <div id="doc-sheet-hours-row"><dt>Объём</dt><dd id="doc-sheet-hours"></dd></div>
-      </dl>
-      <div class="doc-sheet-rows" id="doc-sheet-rows" hidden></div>
-      <p class="doc-sheet-text" id="doc-sheet-text"></p>
+      <div class="sheet-body">
+        <p class="doc-sheet-type" id="doc-sheet-type"></p>
+        <h3 id="doc-sheet-title" tabindex="-1"></h3>
+        <dl class="doc-sheet-facts">
+          <div><dt>Организация</dt><dd id="doc-sheet-org"></dd></div>
+          <div><dt>Город</dt><dd id="doc-sheet-city"></dd></div>
+          <div><dt>Срок</dt><dd id="doc-sheet-period"></dd></div>
+          <div id="doc-sheet-hours-row"><dt>Объём</dt><dd id="doc-sheet-hours"></dd></div>
+        </dl>
+        <div class="doc-sheet-rows" id="doc-sheet-rows" hidden></div>
+        <p class="doc-sheet-text" id="doc-sheet-text"></p>
+      </div>
+      ${sheetClose("doc-sheet-close")}
     </div>
   </dialog>
 
   <dialog class="sheet-dialog book-dialog" id="book-dialog" aria-modal="true" aria-labelledby="book-dialog-title">
     <div class="sheet-panel">
-      <div class="sheet-head">${sheetClose("book-dialog-close")}</div>
-      <img id="book-dialog-img" alt="">
-      <p id="book-dialog-author"></p>
-      <h3 id="book-dialog-title"></h3>
-      <p id="book-dialog-edition"></p>
-      <p id="book-dialog-why"></p>
+      <div class="sheet-body">
+        <img id="book-dialog-img" alt="">
+        <p id="book-dialog-author"></p>
+        <h3 id="book-dialog-title" tabindex="-1"></h3>
+        <p id="book-dialog-edition"></p>
+        <p id="book-dialog-why"></p>
+      </div>
+      ${sheetClose("book-dialog-close")}
     </div>
   </dialog>
   <script type="module" src="${esc(assets.forms)}"></script>

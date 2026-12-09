@@ -61,7 +61,7 @@ function contactCard(label, value, href, legal) {
   if (label !== "Instagram" || !legal) {
     return `<a class="contact-card" href="${esc(href)}"${external}><span>${esc(label)}</span><strong>${esc(value)}</strong></a>`;
   }
-  return `<div class="contact-card contact-card-insta"><a href="${esc(href)}"${external}><span>${esc(label)}</span><strong>${esc(value)}</strong></a><button type="button" class="meta-warn" data-meta-warn aria-label="Предупреждение о Meta" aria-expanded="false" aria-controls="meta-note">${META_ICON}</button><p class="meta-pop" id="meta-note" role="note" hidden>${esc(legal)}</p></div>`;
+  return `<div class="contact-card contact-card-insta"><a href="${esc(href)}"${external}><span>${esc(label)}</span><strong>${esc(value)}</strong></a><span class="meta-warn-wrap"><button type="button" class="meta-warn" data-meta-warn aria-label="Предупреждение о Meta" aria-describedby="meta-note" aria-expanded="false">${META_ICON}</button><p class="meta-tip" id="meta-note" role="tooltip" hidden>${esc(legal)}</p></span></div>`;
 }
 
 function contactRow(label, value, href) {

@@ -106,10 +106,14 @@ h3 { font-size: 1.05rem; margin: 0 0 0.35rem; }
 .contact-card { display: flex; flex-direction: column; gap: 0.15rem; justify-content: center; min-height: 4.25rem; padding: 0.85rem 1rem; background: var(--white); border: 1px solid var(--line); border-radius: 12px; color: inherit; text-decoration: none; }
 .contact-card-insta { flex-direction: row; align-items: center; gap: 0.45rem; padding-right: 0.55rem; position: relative; }
 .contact-card-insta > a { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; color: inherit; text-decoration: none; }
-.meta-warn { flex: none; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 50%; background: #E66C12; color: #fff; display: grid; place-items: center; cursor: pointer; }
+.meta-warn-wrap { position: relative; flex: none; }
+.meta-warn { flex: none; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 50%; background: #e7eef3; color: #E66C12; display: grid; place-items: center; cursor: pointer; }
 .meta-warn svg { width: 1.15rem; height: 1.15rem; display: block; }
-.meta-warn:hover, .meta-warn:focus-visible { background: #C65E10; color: #fff; }
-.meta-pop { position: absolute; z-index: 6; left: 0; right: 0; top: calc(100% + 0.35rem); margin: 0; padding: 0.7rem 0.8rem; background: var(--white); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); font-size: 0.85rem; line-height: 1.4; }
+.meta-warn:hover, .meta-warn:focus-visible { background: #d7e2e8; color: #E66C12; }
+.meta-tip { position: absolute; z-index: 8; width: min(15.5rem, calc(100vw - 1.25rem)); margin: 0; padding: 0.55rem 0.7rem; background: var(--white); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); font-size: 0.8rem; font-weight: 500; line-height: 1.35; pointer-events: none; }
+.meta-tip::before { content: ""; position: absolute; width: 0.65rem; height: 0.65rem; background: var(--white); border: 1px solid var(--line); transform: rotate(45deg); }
+.meta-tip[data-side="above"]::before { bottom: -0.38rem; left: calc(var(--arrow) - 0.32rem); border-top: 0; border-left: 0; }
+.meta-tip[data-side="below"]::before { top: -0.38rem; left: calc(var(--arrow) - 0.32rem); border-right: 0; border-bottom: 0; }
 .contact-card span { color: var(--muted); font-size: 0.85rem; }
 .contact-card strong { font-weight: 700; overflow-wrap: anywhere; }
 @media (min-width: 360px) {

@@ -30,7 +30,8 @@ const ICONS = {
 const ACTION_ICONS = {
   telegram: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.5 4.1 3.2 10.7c-1.15.44-1.13 1.08-.2 1.35l4.4 1.37 1.7 5.2c.21.64.1.89.7.89.34 0 .5-.16.7-.36l2.35-2.28 4.45 3.28c.8.44 1.38.21 1.58-.78l2.95-13.8c.3-1.28-.5-1.86-1.63-1.47ZM8.8 13.2l8.4-5.3c.4-.25.78-.11.46.17L9.7 14.9l-.3 3.1-1.4-4.3.8-.5z"/></svg>`,
   whatsapp: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.34 4.94L2 22l5.39-1.41a10 10 0 0 0 4.65 1.18h.01c5.46 0 9.89-4.4 9.89-9.83C21.94 6.4 17.5 2 12.04 2zm5.76 13.92c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.12.11-1.81-.11-.41-.14-.95-.31-1.64-.61-2.88-1.25-4.76-4.15-4.9-4.34-.14-.2-1.16-1.54-1.16-2.94 0-1.4.73-2.09 1-2.37.26-.28.57-.35.76-.35h.55c.17 0 .41-.06.64.49.24.57.81 1.97.88 2.11.07.14.12.33.02.52-.1.2-.14.32-.28.49-.14.17-.3.38-.42.51-.14.14-.28.29-.12.56.16.28.72 1.19 1.55 1.93 1.06.95 1.96 1.24 2.24 1.38.28.14.44.12.6-.07.17-.2.7-.81.88-1.09.19-.28.37-.23.62-.14.26.09 1.63.77 1.91.91.28.14.46.21.53.32.07.12.07.67-.17 1.35z"/></svg>`,
-  phone: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.1 3.6c.45-.45 1.14-.57 1.73-.3l1.7.76c.57.26.95.83.9 1.46l-.3 2.14c-.08.5-.4.93-.86 1.1l-1.1.48a10.2 10.2 0 0 0 4.63 4.63l.48-1.1c.17-.46.6-.78 1.1-.86l2.14-.3c.63-.09 1.2.29 1.46.86l.76 1.7c.27.59.15 1.28-.3 1.73l-1.2 1.2c-.46.46-1.1.7-1.76.6C9.85 18.85 5.15 14.15 4.22 7.46c-.1-.66.14-1.3.6-1.76l2.28-2.1z"/></svg>`
+  phone: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.1 3.6c.45-.45 1.14-.57 1.73-.3l1.7.76c.57.26.95.83.9 1.46l-.3 2.14c-.08.5-.4.93-.86 1.1l-1.1.48a10.2 10.2 0 0 0 4.63 4.63l.48-1.1c.17-.46.6-.78 1.1-.86l2.14-.3c.63-.09 1.2.29 1.46.86l.76 1.7c.27.59.15 1.28-.3 1.73l-1.2 1.2c-.46.46-1.1.7-1.76.6C9.85 18.85 5.15 14.15 4.22 7.46c-.1-.66.14-1.3.6-1.76l2.28-2.1z"/></svg>`,
+  email: `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11Zm1.6.8 6.4 4.2 6.4-4.2H5.6ZM18.5 18a.5.5 0 0 0 .5-.5V8.7l-6.6 4.3a.8.8 0 0 1-.8 0L5 8.7V17.5c0 .3.2.5.5.5h13Z"/></svg>`
 };
 
 function whatsappHref(contacts) {
@@ -44,10 +45,13 @@ function ctaRow(contacts) {
   const whatsapp = wa
     ? `<a class="icon-btn icon-btn-wa" href="${esc(wa)}" rel="noopener noreferrer" aria-label="Написать в WhatsApp">${ACTION_ICONS.whatsapp}</a>`
     : "";
-  return `<a class="btn btn-primary" href="#ask">Записаться</a>
+  const mail = contacts.emailHref
+    ? `<a class="icon-btn icon-btn-mail" href="${esc(contacts.emailHref)}" aria-label="Написать на почту">${ACTION_ICONS.email}</a>`
+    : "";
+  return `<a class="btn btn-primary" href="${esc(contacts.phoneHref)}">Позвонить</a>
     <a class="icon-btn icon-btn-tg" href="${esc(contacts.telegramHref)}" rel="noopener noreferrer" aria-label="Написать в Telegram">${ACTION_ICONS.telegram}</a>
     ${whatsapp}
-    <a class="icon-btn icon-btn-phone" href="${esc(contacts.phoneHref)}" aria-label="Позвонить">${ACTION_ICONS.phone}</a>`;
+    ${mail}`;
 }
 
 function contactRow(label, value, href) {
@@ -282,7 +286,7 @@ export function renderPage({ site, stats, bookSizes, assets }) {
         <li><a href="#about">Обо мне</a></li>
         <li><a href="#documents">Документы</a></li>
         <li><a href="#path">Путь</a></li>
-        <li><a href="#ask">Запись</a></li>
+        <li><a href="${site.features?.forms ? "#ask" : "#contacts"}">${site.features?.forms ? "Запись" : "Контакты"}</a></li>
       </ul>
     </div>
   </header>
@@ -364,7 +368,8 @@ export function renderPage({ site, stats, bookSizes, assets }) {
     </section>
 
     <section class="section" id="contacts">
-      <div class="wrap split">
+      <div class="wrap">
+        ${site.features?.forms ? `<div class="split">
         <div>
           <h2>Контакты</h2>
           <ul class="contact-list">
@@ -392,6 +397,24 @@ export function renderPage({ site, stats, bookSizes, assets }) {
             ${jobOfferFormMarkup({ email: c.email, telegramHref: c.telegramHref, phoneHref: c.phoneHref, whatsappHref: c.whatsappHref, source: "Публичная страница" })}
           </div>
         </div>
+      </div>` : `<div class="call-grid" id="ask">
+          <div class="call-copy">
+            <h2>Контакты</h2>
+            <p>Позвоните или напишите в Telegram, WhatsApp или на почту.</p>
+            <p class="call-actions"><a class="btn btn-primary" href="${esc(c.phoneHref)}">Позвонить</a></p>
+            <p class="call-note">При неотложном состоянии звоните 103 или 112.</p>
+            <p class="since">В медицине с ${stats.since}. ${stats.hours} ч по удостоверениям о повышении квалификации.</p>
+          </div>
+          <div class="contact-cards">
+            ${[
+              ["Telegram", c.telegram, c.telegramHref],
+              ["WhatsApp", c.whatsapp, c.whatsappHref],
+              ["Почта", c.email, c.emailHref],
+              ["Instagram", c.instagram, c.instagramHref]
+            ].filter(([, value]) => value).map(([label, value, href]) => `<a class="contact-card" href="${esc(href)}"${String(href).startsWith("http") ? ' rel="noopener noreferrer"' : ""}><span>${esc(label)}</span><strong>${esc(value)}</strong></a>`).join("")}
+            <p class="legal-note">${esc(c.instagramLegal)}</p>
+          </div>
+        </div>`}
       </div>
     </section>
   </main>
@@ -435,7 +458,7 @@ export function renderPage({ site, stats, bookSizes, assets }) {
       ${sheetClose("book-dialog-close")}
     </div>
   </dialog>
-  <script type="module" src="${esc(assets.forms)}"></script>
+  ${site.features?.forms ? `<script type="module" src="${esc(assets.forms)}"></script>` : ""}
   <script type="module" src="${esc(assets.publicJs)}"></script>
 </body>
 </html>`;

@@ -225,6 +225,91 @@ document.querySelectorAll("[data-document]").forEach((button) => {
   });
 });
 
+const metaWarn = document.querySelector("[data-meta-warn]");
+const metaNote = document.getElementById("meta-note");
+if (metaWarn && metaNote) {
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  let hover = false;
+  let focus = false;
+  let pinned = false;
+  let dismissed = false;
+  const placeTip = () => {
+    const btn = metaWarn.getBoundingClientRect();
+    const margin = 8;
+    const gap = 10;
+    metaNote.style.left = "0px";
+    metaNote.style.top = "0px";
+    const width = metaNote.offsetWidth;
+    const height = metaNote.offsetHeight;
+    const side = btn.top - height - gap < margin ? "below" : "above";
+    let left = btn.right - width;
+    left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
+    const top = side === "above" ? btn.top - height - gap : btn.bottom + gap;
+    const wrap = metaWarn.parentElement.getBoundingClientRect();
+    metaNote.style.left = `${left - wrap.left}px`;
+    metaNote.style.top = `${top - wrap.top}px`;
+    metaNote.dataset.side = side;
+    const arrow = btn.left + btn.width / 2 - left;
+    metaNote.style.setProperty("--arrow", `${Math.max(14, Math.min(arrow, width - 14))}px`);
+  };
+  const syncTip = () => {
+    const open = !dismissed && (pinned || hover || focus);
+    metaWarn.setAttribute("aria-expanded", String(open));
+    metaNote.hidden = !open;
+    if (open) placeTip();
+  };
+  if (finePointer) {
+    metaWarn.addEventListener("pointerenter", () => {
+      hover = true;
+      dismissed = false;
+      syncTip();
+    });
+    metaWarn.addEventListener("pointerleave", () => {
+      hover = false;
+      syncTip();
+    });
+    metaWarn.addEventListener("focus", () => {
+      focus = true;
+      dismissed = false;
+      syncTip();
+    });
+    metaWarn.addEventListener("blur", () => {
+      focus = false;
+      dismissed = false;
+      syncTip();
+    });
+  }
+  metaWarn.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (finePointer) return;
+    pinned = !pinned;
+    dismissed = false;
+    syncTip();
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (metaNote.hidden) return;
+    if (metaWarn.contains(event.target) || metaNote.contains(event.target)) return;
+    pinned = false;
+    hover = false;
+    dismissed = true;
+    syncTip();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || metaNote.hidden) return;
+    pinned = false;
+    hover = false;
+    dismissed = true;
+    syncTip();
+  });
+  window.addEventListener("resize", () => {
+    if (!metaNote.hidden) placeTip();
+  });
+  window.addEventListener("scroll", () => {
+    if (!metaNote.hidden) placeTip();
+  }, true);
+}
+
 docSheetClose?.addEventListener("click", () => docSheet?.close());
 if (docSheet) bindBackdrop(docSheet);
 docSheet?.addEventListener("close", () => {

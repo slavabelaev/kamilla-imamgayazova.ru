@@ -18,7 +18,7 @@ const need = [
   ["book cta", index.includes(">Позвонить<") && index.includes('href="tel:+79991321509"') && !index.includes("Записаться") && !index.includes("icon-btn-phone")],
   ["telegram icon", index.includes('aria-label="Написать в Telegram"') && index.includes("icon-btn-tg")],
   ["whatsapp icon", index.includes('aria-label="Написать в WhatsApp"') && index.includes("icon-btn-wa") && index.includes('href="https://wa.me/79991321509"')],
-  ["email icon", index.includes('aria-label="Написать на почту"') && index.includes("icon-btn-mail") && index.includes('href="mailto:ima-kamilla2@yandex.ru"')],
+  ["email icon", index.includes('aria-label="Написать на почту"') && index.includes("icon-btn-mail") && index.includes('href="mailto:ima-kamilla2@yandex.ru"') && css.includes(".icon-btn-mail { background: #E66C12; color: #fff; }") && css.includes(".icon-btn-mail:hover,\n.icon-btn-mail:focus-visible { background: #C65E10; color: #fff; }") && css.includes(".icon-btn-tg { background: #2AABEE; }") && css.includes(".icon-btn-wa { background: #25D366; }") && !css.includes(".icon-btn-mail { background: var(--blue)")],
   ["forms off", site.features?.forms === false && !index.includes("forms.js") && !index.includes("data-form=") && !index.includes("formsubmit.co") && !index.includes('name="_honey"') && !index.includes(">Пациентам<") && !index.includes(">Работодателям<") && !index.includes("Заявка отправлена")],
   ["form code kept", formsJs.includes("AbortController") && formsJs.includes("data-form")],
   ["resume footer", index.includes('href="/files/imamgayazova-kardiolog-rezume.pdf"') && index.includes('target="_blank"') && index.includes('rel="noopener"') && index.includes(">Резюме<") && !index.includes("download=") && !index.includes('id="employers"') && !index.includes(">Для работодателей<") && !index.includes(">Скачать резюме<") && !index.includes("#employers") && !index.includes("У меня есть код") && !index.includes("/hr/") && !index.includes("gate-sheet") && !privacy.includes("закрытом разделе") && !robots.includes("/hr/") && (() => {
@@ -53,7 +53,14 @@ const need = [
   ["no contraindication notice", !index.includes("Имеются противопоказания") && !index.includes("необходима консультация специалиста")],
   ["no urgent block", !index.includes("Когда звонить 103") && !index.includes("class=\"notice\"") && !index.includes("Боль в груди, которая не проходит") && index.includes("Как проходит запись и приём") && index.includes("При неотложном состоянии звоните 103 или 112")],
   ["asset versions", index.includes("/assets/css/site.css?v=") && index.includes("/assets/js/public.js?v=") && !index.includes("/assets/js/forms.js?v=") && privacy.includes("/assets/css/site.css?v=")],
-  ["call columns", index.includes('class="call-grid"') && index.includes('class="contact-card"') && css.includes(".call-grid { display: grid;") && css.includes(".call-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }")],
+  ["contact cards", (() => {
+    const block = index.slice(index.indexOf('id="contacts"'), index.indexOf('class="site-footer"'));
+    const labels = [...block.matchAll(/<span>([^<]+)<\/span>/g)].map((match) => match[1]);
+    const insta = block.slice(block.indexOf(">Instagram<"));
+    const legal = "Instagram принадлежит компании Meta, признанной экстремистской организацией и запрещённой в РФ";
+    const warnRule = css.slice(css.indexOf(".meta-warn {"), css.indexOf(".meta-warn svg"));
+    return block.includes("<h2>Контакты</h2>") && block.includes('class="contact-cards"') && labels.join("|") === "Телефон|Telegram|WhatsApp|Почта|Instagram" && block.includes('href="tel:+79991321509"') && !block.includes("class=\"legal-note\"") && !block.includes("Позвоните или напишите") && !block.includes(">Позвонить<") && !block.includes("103 или 112") && !block.includes("В медицине с") && !block.includes("call-grid") && insta.indexOf("</a>") !== -1 && insta.indexOf('aria-label="Предупреждение о Meta"') > insta.indexOf("</a>") && block.includes('aria-describedby="meta-note"') && block.includes('role="tooltip"') && block.includes(`id="meta-note"`) && block.includes(legal) && block.includes('class="meta-warn"') && warnRule.includes("background: #e7eef3;") && warnRule.includes("color: #E66C12;") && !warnRule.includes("background: #E66C12") && css.includes(".contact-cards { display: grid; gap: 0.7rem; }") && css.includes(".contact-cards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.8rem 1rem; }");
+  })()],
   ["timeline", index.includes("class=\"timeline\"") && index.includes("Сейчас")],
   ["patient caption", index.includes("Кардиология — мой осознанный выбор ещё со студенчества.")],
   ["research point", index.includes("Младший научный сотрудник отдела профилактики когнитивных и психоэмоциональных нарушений")],

@@ -96,7 +96,7 @@ p { margin: 0 0 4px; }
 <div class="pills">${methods.map((item) => `<span class="pill">${esc(item)}</span>`).join("")}</div>
 <h2>Аккредитация</h2>
 ${accreditation.map((item) => {
-  const when = [item.obtained ? `с ${item.obtained} года` : "", item.validUntil ? `до ${item.validUntil} года` : ""].filter(Boolean).join(", ");
+  const when = item.validUntil ? `до ${item.validUntil} года` : "";
   return `<p class="acc"><b>${esc(item.specialty)}</b> — действует${when ? `, ${esc(when)}` : ""}</p>`;
 }).join("")}
 <h2>Образование и опыт</h2>

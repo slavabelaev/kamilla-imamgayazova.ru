@@ -46,7 +46,7 @@ const need = [
   ["no appendix", !index.includes("prilozhenie")],
   ["no olympiad timeline", !index.includes("Благодарность за участие в олимпиаде")],
   ["no accreditation timeline", !index.includes(">Аккредитация</p>") && !/<ol class="timeline">[\s\S]*?<\/ol>/.exec(index)[0].toLowerCase().includes("аккредит")],
-  ["accreditation block", index.includes('id="accreditation"') && index.includes("Функциональная диагностика") && index.includes("до 2031 года") && index.includes("до 2027 года") && index.includes("получена в 2022") && !index.includes("Сейчас действует по этим специальностям")],
+  ["accreditation block", index.includes('id="accreditation"') && index.includes("Функциональная диагностика") && index.includes("до 2031 года") && index.includes("до 2027 года") && !index.includes("получена в") && !index.includes("Сейчас действует по этим специальностям")],
   ["no hero accreditation badge", !index.includes("accred-badge") && !index.includes("Аккредитация действует")],
   ["olympiad document stays", index.includes("олимпиада по хирургии с международным участием")],
   ["brand mark", index.includes('class="brand-mark"') && privacy.includes('class="brand-mark"')],

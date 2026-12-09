@@ -80,10 +80,7 @@ function accreditationBlock(accreditation) {
   const items = accreditation?.items || [];
   if (!items.length) return "";
   const rows = items.map((item) => {
-    const when = [
-      item.obtained ? `получена в ${esc(item.obtained)}` : "",
-      item.validUntil ? `до ${esc(item.validUntil)} года` : ""
-    ].filter(Boolean).join(", ");
+    const when = item.validUntil ? `до ${esc(item.validUntil)} года` : "";
     return `<li>
       <p class="accred-name">${esc(item.specialty)}</p>
       <p class="accred-line"><span class="accred-status">действует</span>${when ? `<span class="accred-when">${when}</span>` : ""}</p>

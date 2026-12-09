@@ -101,7 +101,37 @@ if (heroActions && dock && "IntersectionObserver" in window) {
   if (!reducedMotion) requestAnimationFrame(() => dock.classList.remove("dock-instant"));
 }
 
+function outsidePanel(event, panel) {
+  const rect = panel.getBoundingClientRect();
+  return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+}
+
+function bindBackdrop(dialog) {
+  const panel = dialog.querySelector(".sheet-panel");
+  let downOutside = false;
+  dialog.addEventListener("pointerdown", (event) => {
+    downOutside = outsidePanel(event, panel);
+  });
+  dialog.addEventListener("pointerup", (event) => {
+    const upOutside = outsidePanel(event, panel);
+    if (downOutside && upOutside && dialog.open) {
+      const stopClick = (clickEvent) => {
+        clickEvent.preventDefault();
+        clickEvent.stopPropagation();
+        document.removeEventListener("click", stopClick, true);
+      };
+      document.addEventListener("click", stopClick, true);
+      dialog.close();
+    }
+    downOutside = false;
+  });
+  dialog.addEventListener("pointercancel", () => {
+    downOutside = false;
+  });
+}
+
 const bookDialog = document.getElementById("book-dialog");
+let bookOpener = null;
 document.querySelectorAll(".book").forEach((button) => {
   button.addEventListener("click", () => {
     const img = document.getElementById("book-dialog-img");
@@ -112,10 +142,18 @@ document.querySelectorAll(".book").forEach((button) => {
     document.getElementById("book-dialog-edition").textContent = button.dataset.edition && button.dataset.edition !== "[уточнить]"
       ? `Издание: ${button.dataset.edition}` : "";
     document.getElementById("book-dialog-why").textContent = button.dataset.why || "";
+    bookOpener = button;
     bookDialog.showModal();
+    document.getElementById("book-dialog-close")?.focus();
   });
 });
 document.getElementById("book-dialog-close")?.addEventListener("click", () => bookDialog.close());
+bookDialog?.addEventListener("close", () => {
+  const opener = bookOpener;
+  bookOpener = null;
+  opener?.focus();
+});
+if (bookDialog) bindBackdrop(bookDialog);
 
 const docSheet = document.getElementById("doc-sheet");
 const docSheetClose = document.getElementById("doc-sheet-close");
@@ -182,9 +220,7 @@ document.querySelectorAll("[data-document]").forEach((button) => {
 });
 
 docSheetClose?.addEventListener("click", () => docSheet?.close());
-docSheet?.addEventListener("click", (event) => {
-  if (event.target === docSheet) docSheet.close();
-});
+if (docSheet) bindBackdrop(docSheet);
 docSheet?.addEventListener("close", () => {
   document.documentElement.classList.remove("doc-open");
   const opener = docOpener;

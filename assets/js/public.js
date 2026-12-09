@@ -225,6 +225,30 @@ document.querySelectorAll("[data-document]").forEach((button) => {
   });
 });
 
+const metaWarn = document.querySelector("[data-meta-warn]");
+const metaNote = document.getElementById("meta-note");
+if (metaWarn && metaNote) {
+  const setMeta = (open) => {
+    metaWarn.setAttribute("aria-expanded", String(open));
+    metaNote.hidden = !open;
+  };
+  metaWarn.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setMeta(metaWarn.getAttribute("aria-expanded") !== "true");
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (metaWarn.getAttribute("aria-expanded") !== "true") return;
+    if (metaWarn.contains(event.target) || metaNote.contains(event.target)) return;
+    setMeta(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || metaWarn.getAttribute("aria-expanded") !== "true") return;
+    setMeta(false);
+    metaWarn.focus();
+  });
+}
+
 docSheetClose?.addEventListener("click", () => docSheet?.close());
 if (docSheet) bindBackdrop(docSheet);
 docSheet?.addEventListener("close", () => {

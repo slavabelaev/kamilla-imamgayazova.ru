@@ -54,6 +54,16 @@ function ctaRow(contacts) {
     ${mail}`;
 }
 
+const META_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M12 2.6 2.4 20.4a1.4 1.4 0 0 0 1.2 2.1h16.8a1.4 1.4 0 0 0 1.2-2.1L12 2.6zM11 9.2h2v5.3h-2V9.2zm0 6.5h2V18h-2v-2.3z"/></svg>`;
+
+function contactCard(label, value, href, legal) {
+  const external = String(href).startsWith("http") ? ' rel="noopener noreferrer"' : "";
+  if (label !== "Instagram" || !legal) {
+    return `<a class="contact-card" href="${esc(href)}"${external}><span>${esc(label)}</span><strong>${esc(value)}</strong></a>`;
+  }
+  return `<div class="contact-card contact-card-insta"><a href="${esc(href)}"${external}><span>${esc(label)}</span><strong>${esc(value)}</strong></a><button type="button" class="meta-warn" data-meta-warn aria-label="Предупреждение о Meta" aria-expanded="false" aria-controls="meta-note">${META_ICON}</button><p class="meta-pop" id="meta-note" role="note" hidden>${esc(legal)}</p></div>`;
+}
+
 function contactRow(label, value, href) {
   if (!value) return "";
   const text = rich(value);
@@ -406,8 +416,7 @@ export function renderPage({ site, stats, bookSizes, assets }) {
               ["WhatsApp", c.whatsapp, c.whatsappHref],
               ["Почта", c.email, c.emailHref],
               ["Instagram", c.instagram, c.instagramHref]
-            ].filter(([, value]) => value).map(([label, value, href]) => `<a class="contact-card" href="${esc(href)}"${String(href).startsWith("http") ? ' rel="noopener noreferrer"' : ""}><span>${esc(label)}</span><strong>${esc(value)}</strong></a>`).join("")}
-            <p class="legal-note">${esc(c.instagramLegal)}</p>
+            ].filter(([, value]) => value).map(([label, value, href]) => contactCard(label, value, href, c.instagramLegal)).join("")}
           </div>
         </div>`}
       </div>

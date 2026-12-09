@@ -82,13 +82,19 @@ if (heroActions && dock && "IntersectionObserver" in window) {
   document.body.classList.add("dock-controlled");
   dock.classList.add("dock-instant");
   const headerOffset = () => (navBar ? Math.ceil(navBar.getBoundingClientRect().height) : 0);
+  const syncDockSpace = () => {
+    const shown = !dock.classList.contains("is-hidden") && getComputedStyle(dock).display !== "none";
+    document.documentElement.style.setProperty("--dock", shown ? `${dock.offsetHeight}px` : "0px");
+  };
   const applyDock = (heroVisible) => {
     dock.classList.toggle("is-hidden", heroVisible);
     dock.setAttribute("aria-hidden", heroVisible ? "true" : "false");
     dock.toggleAttribute("inert", heroVisible);
     document.body.classList.toggle("dock-on", !heroVisible);
     document.documentElement.classList.toggle("dock-off", heroVisible);
+    syncDockSpace();
   };
+  window.addEventListener("resize", syncDockSpace);
   const heroVisibleNow = () => {
     const rect = heroActions.getBoundingClientRect();
     return rect.bottom > headerOffset() && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth;
@@ -144,7 +150,7 @@ document.querySelectorAll(".book").forEach((button) => {
     document.getElementById("book-dialog-why").textContent = button.dataset.why || "";
     bookOpener = button;
     bookDialog.showModal();
-    document.getElementById("book-dialog-close")?.focus();
+    document.getElementById("book-dialog-title")?.focus({ preventScroll: true });
   });
 });
 document.getElementById("book-dialog-close")?.addEventListener("click", () => bookDialog.close());
@@ -195,7 +201,7 @@ function openDocSheet(button) {
   fillDocSheet(button);
   document.documentElement.classList.add("doc-open");
   if (!docSheet.open) docSheet.showModal();
-  docSheetClose?.focus();
+  document.getElementById("doc-sheet-title")?.focus({ preventScroll: true });
 }
 
 document.querySelectorAll("[data-document]").forEach((button) => {

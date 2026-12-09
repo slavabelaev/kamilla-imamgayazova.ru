@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const site = JSON.parse(await readFile(new URL("../data/site.json", import.meta.url), "utf8"));
 const css = await readFile(new URL("../assets/css/site.css", import.meta.url), "utf8");
+const formsJs = await readFile(new URL("../assets/js/forms.js", import.meta.url), "utf8");
 const desktopCss = css.slice(css.indexOf("@media (min-width: 1024px)"));
 const beforeDesktopCss = css.slice(0, css.indexOf("@media (min-width: 1024px)"));
 const privacy = await readFile(new URL("../privacy/index.html", import.meta.url), "utf8");
@@ -18,7 +19,8 @@ const need = [
   ["telegram icon", index.includes('aria-label="Написать в Telegram"') && index.includes("icon-btn-tg")],
   ["whatsapp icon", index.includes('aria-label="Написать в WhatsApp"') && index.includes("icon-btn-wa") && index.includes('href="https://wa.me/79991321509"')],
   ["phone icon", index.includes('aria-label="Позвонить"') && index.includes("icon-btn-phone")],
-  ["patient form", index.includes('data-form="patient"')],
+  ["patient form", index.includes('data-form="patient"') && index.includes('data-phone="tel:+79991321509"') && index.includes('data-whatsapp="https://wa.me/79991321509"') && index.includes('class="btn-label">Отправить</span>')],
+  ["form submit", formsJs.includes("AbortController") && formsJs.includes('referrerPolicy: "origin"') && formsJs.includes("15000") && formsJs.includes("_next") && formsJs.includes("Заявка отправлена. Мы свяжемся с вами.") && formsJs.includes("Activate Form") && !formsJs.includes('box.textContent = "Отправляем…"')],
   ["job form", index.includes('data-form="job"') && index.includes("Предложение о работе — сайт") && index.includes("Имя контактного лица") && index.includes("Организация / клиника")],
   ["resume footer", index.includes('href="/files/imamgayazova-kardiolog-rezume.pdf"') && index.includes('target="_blank"') && index.includes('rel="noopener"') && index.includes(">Резюме<") && !index.includes("download=") && !index.includes('id="employers"') && !index.includes(">Для работодателей<") && !index.includes(">Скачать резюме<") && !index.includes("#employers") && !index.includes("У меня есть код") && !index.includes("/hr/") && !index.includes("gate-sheet") && !privacy.includes("закрытом разделе") && !robots.includes("/hr/") && (() => {
     const footer = index.slice(index.indexOf('class="site-footer"'), index.indexOf("</footer>"));
@@ -28,7 +30,7 @@ const need = [
   ["form tabs", index.includes(">Пациентам<") && index.includes(">Работодателям<")],
   ["documents nav", index.includes('href="#documents"') && index.includes(">Документы<") && index.indexOf('href="#care"') < index.indexOf('href="#documents"') && index.indexOf('href="#documents"') < index.indexOf('href="#path"') && index.includes('href="#care">Чем помогу</a>') && !index.includes(">Исследования</a>") && !index.includes("<h2>Исследования</h2>")],
   ["merged care", index.includes('id="care"') && index.includes('<h2 id="studies">Чем помогу</h2>') && index.includes(">Консультация</h3>") && index.includes(">Онлайн-консультация</h3>") && !index.includes(">Эхокардиография</h3>") && !index.includes(">ЭКГ и холтер</h3>") && index.includes('class="fold study"') && index.includes("Как подготовиться.") && index.includes("Сколько длится.") && index.includes("Что взять.") && !index.includes("Что взять с собой.") && !index.includes("Кому и зачем.") && index.includes("Файл записи отправьте в Telegram или WhatsApp после того, как мы свяжемся.") && index.includes("В форму на сайте медицинские файлы не прикладывайте.") && index.includes("Назначают при боли в груди, перебоях, сердцебиении, одышке, обмороках, для контроля давления и перед некоторыми операциями.") && !index.includes("Нужна ли она вам, решает врач.") && !index.includes("общие сведения о подготовке") && !("disclaimer" in site)],
-  ["sheet close", (index.match(/class="sheet-x"/g) || []).length === 2 && (index.match(/aria-label="Закрыть"/g) || []).length === 2 && !index.includes(">Закрыть<") && index.includes('class="sheet-dialog doc-sheet"') && index.includes('class="sheet-dialog book-dialog"') && index.includes('class="sheet-panel"')],
+  ["sheet close", (index.match(/class="btn btn-ghost sheet-close"/g) || []).length === 2 && (index.match(/>Закрыть</g) || []).length === 2 && !index.includes("sheet-x") && index.includes('class="sheet-foot"') && index.includes('class="sheet-body"') && index.includes('id="doc-sheet-title" tabindex="-1"') && index.includes('id="book-dialog-title" tabindex="-1"')],
   ["about columns", index.includes('class="about-lead"') && index.includes('class="about-work"') && index.includes("Я выросла в семье врачей") && index.includes(">Как я работаю</h3>") && index.includes("Как проходит запись и приём")],
   ["study data kept", site.services.map((item) => item.title).join("|") === "Консультация|Онлайн-консультация" && ["ecg", "holter", "abpm", "echo", "us"].every((id) => {
     const study = site.studies.find((item) => item.id === id);
@@ -63,7 +65,7 @@ const need = [
   ["docs", index.includes('id="documents"') && index.includes("Оригиналы документов предъявляются по запросу") && !index.includes("на приёме или работодателю") && index.includes('class="slider doc-slider"') && index.includes("slider-track doc-track") && index.includes('aria-label="Документы"') && index.includes("data-prev") && index.includes("data-next") && index.includes('class="doc-item"') && index.includes('id="doc-sheet"') && index.includes('aria-modal="true"') && index.includes("Диплом об окончании ординатуры (с приложением)") && index.includes("Клиническая эхокардиография") && index.includes("Дифференциальный диагноз при широких тахикардиях") && index.includes("коронавирусной инфекции COVID-19") && index.includes("Благодарственное письмо") && index.includes("Всероссийская студенческая олимпиада по хирургии с международным участием") && index.includes(">Диплом<") && index.includes(">Удостоверение ПК<") && index.includes(">2021<")],
   ["document order", (() => {
     const block = index.slice(index.indexOf('id="documents"'), index.indexOf('id="path"'));
-    const seq = ["Аккредитация специалиста", "Ультразвуковая диагностика", "Клиническая эхокардиография", "«Кардиология»", "Цифровой госпиталь", "оценочных процедур", "тахикардиях", "авиационной и космической", "МЕДТРЕЙН", "ординатуры", "ритма и проводимости", "COVID-19", "табака", "врач-лечебник", "олимпиада", "Doctor Update"];
+    const seq = ["doc-item-live", ">Терапия<", ">Функциональная диагностика<", "Ультразвуковая диагностика", "Клиническая эхокардиография", "«Кардиология»", "Цифровой госпиталь", "оценочных процедур", "тахикардиях", "авиационной и космической", "МЕДТРЕЙН", "ординатуры", "ритма и проводимости", "COVID-19", "табака", "врач-лечебник", "олимпиада", "Doctor Update"];
     const at = seq.map((text) => block.indexOf(text));
     return at.every((pos, i) => pos >= 0 && (i === 0 || pos > at[i - 1]));
   })()],
@@ -71,8 +73,8 @@ const need = [
   ["no appendix", !index.includes("prilozhenie")],
   ["no olympiad timeline", !index.includes("Благодарность за участие в олимпиаде")],
   ["no accreditation timeline", !index.includes(">Аккредитация</p>") && !/<ol class="timeline">[\s\S]*?<\/ol>/.exec(index)[0].toLowerCase().includes("аккредит")],
-  ["accreditation block", index.includes('id="accreditation"') && index.includes("Функциональная диагностика") && index.includes("до 2031 года") && index.includes("до 2027 года") && !index.includes("получена в") && !index.includes("Сейчас действует по этим специальностям")],
-  ["no hero accreditation badge", !index.includes("accred-badge") && !index.includes("Аккредитация действует")],
+  ["accreditation cards", !index.includes('id="accreditation"') && !index.includes("accred-card") && (index.match(/class="doc-item doc-item-live"/g) || []).length === 2 && index.includes(">Аккредитация</span>") && index.includes(">Терапия</span>") && index.includes(">Функциональная диагностика</span>") && index.includes("до 2031 года") && index.includes("до 2027 года") && index.includes("class=\"doc-badge\">Действует</span>") && index.indexOf("до 2031 года") < index.indexOf("class=\"doc-badge\"") && index.indexOf("до 2027 года") < index.lastIndexOf("class=\"doc-badge\"") && index.includes("бумажного свидетельства нет") && !index.includes("получена в") && !index.includes("Сейчас действует по этим специальностям") && !index.includes("Аккредитация специалиста")],
+  ["no hero accreditation badge", !index.includes("accred-badge") && !index.includes("Аккредитация действует") && !index.includes("<h2>Аккредитация</h2>")],
   ["olympiad document stays", index.includes("олимпиада по хирургии с международным участием")],
   ["brand mark", index.includes('class="brand-mark"') && privacy.includes('class="brand-mark"')],
   ["icons on pages", iconLinks(index) && iconLinks(privacy)]

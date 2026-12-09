@@ -13,7 +13,7 @@ const rich = (value) => esc(value).replaceAll("[уточнить]", '<span class
 const stroke = "fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"";
 
 function sheetClose(id) {
-  return `<button class="sheet-x" type="button" id="${id}" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path ${stroke} d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  return `<div class="sheet-foot"><button class="btn btn-ghost sheet-close" type="button" id="${id}">Закрыть</button></div>`;
 }
 
 const ICONS = {
@@ -78,26 +78,6 @@ function slider(label, trackClass, cards, options = {}) {
     </div>
     <div class="${trackClass}" tabindex="0" role="${role}" aria-label="${esc(label)}">${cards}</div>
   </div>`;
-}
-
-function accreditationBlock(accreditation) {
-  const items = accreditation?.items || [];
-  if (!items.length) return "";
-  const rows = items.map((item) => {
-    const when = item.validUntil ? `до ${esc(item.validUntil)} года` : "";
-    return `<li>
-      <p class="accred-name">${esc(item.specialty)}</p>
-      <p class="accred-line"><span class="accred-status">действует</span>${when ? `<span class="accred-when">${when}</span>` : ""}</p>
-    </li>`;
-  }).join("");
-  return `<section class="section accred" id="accreditation">
-    <div class="wrap">
-      <div class="accred-card">
-        <h2>Аккредитация</h2>
-        <ul class="accred-list">${rows}</ul>
-      </div>
-    </div>
-  </section>`;
 }
 
 function timelineBody(item) {
@@ -182,21 +162,19 @@ export function renderPage({ site, stats, bookSizes, assets }) {
       <img src="${esc(book.image)}" alt="${esc(`${book.author}. ${book.title}`)}" width="${size.width}" height="${size.height}" loading="lazy" decoding="async">
     </button>`;
   }).join("");
-  const accreditationCard = (() => {
-    const rows = JSON.stringify((site.accreditation?.items || []).map((item) => ({
-      specialty: item.specialty,
-      line: item.validUntil ? `действует до ${item.validUntil} года` : "действует"
-    })));
-    return `<button class="doc-item" type="button" data-document aria-haspopup="dialog" aria-controls="doc-sheet" data-type="Аккредитация специалиста" data-full-title="Терапия, функциональная диагностика" data-rows="${esc(rows)}" data-description="Электронная запись об аккредитации специалиста в Федеральном регистре медицинских работников; бумажного свидетельства нет.">
+  const accreditationCards = (site.accreditation?.items || []).map((item) => {
+    const until = item.validUntil ? `до ${item.validUntil} года` : "";
+    return `<button class="doc-item doc-item-live" type="button" data-document aria-haspopup="dialog" aria-controls="doc-sheet" data-type="Аккредитация" data-full-title="${esc(item.specialty)}" data-description="Электронная запись об аккредитации специалиста в Федеральном регистре медицинских работников; бумажного свидетельства нет.">
       <span class="doc-icon">${ICONS.shield}</span>
       <span class="doc-copy">
-        <span class="doc-type">Аккредитация специалиста</span>
-        <span class="doc-title">Терапия, функциональная диагностика</span>
-        <span class="doc-year">Действует</span>
+        <span class="doc-type">Аккредитация</span>
+        <span class="doc-title">${esc(item.specialty)}</span>
+        <span class="doc-year">${until}</span>
+        <span class="doc-badge">Действует</span>
       </span>
     </button>`;
-  })();
-  const docs = accreditationCard + site.publicDocuments.map((doc) => {
+  }).join("");
+  const docs = accreditationCards + site.publicDocuments.map((doc) => {
     return `<button class="doc-item" type="button" data-document aria-haspopup="dialog" aria-controls="doc-sheet" data-type="${esc(doc.type)}" data-full-title="${esc(doc.title)}" data-org="${esc(doc.org)}" data-city="${esc(doc.city)}" data-period="${esc(doc.period)}" data-hours="${esc(doc.hours)}" data-description="${esc(doc.description)}">
       <span class="doc-icon">${ICONS[doc.icon] || ICONS.diploma}</span>
       <span class="doc-copy">
@@ -324,8 +302,6 @@ export function renderPage({ site, stats, bookSizes, assets }) {
       </div>
     </section>
 
-    ${accreditationBlock(site.accreditation)}
-
     <section class="section" id="care">
       <div class="wrap">
         <h2 id="studies">Чем помогу</h2>
@@ -409,11 +385,11 @@ export function renderPage({ site, stats, bookSizes, assets }) {
           </div>
           <div class="form-panel" role="tabpanel" id="panel-patient" aria-labelledby="tab-patient">
             <h2>Записаться или задать вопрос</h2>
-            ${patientFormMarkup({ email: c.email, telegramHref: c.telegramHref })}
+            ${patientFormMarkup({ email: c.email, telegramHref: c.telegramHref, phoneHref: c.phoneHref, whatsappHref: c.whatsappHref })}
           </div>
           <div class="form-panel" role="tabpanel" id="panel-employer" aria-labelledby="tab-employer">
             <h2 id="employer-form">Предложение о работе</h2>
-            ${jobOfferFormMarkup({ email: c.email, telegramHref: c.telegramHref, source: "Публичная страница" })}
+            ${jobOfferFormMarkup({ email: c.email, telegramHref: c.telegramHref, phoneHref: c.phoneHref, whatsappHref: c.whatsappHref, source: "Публичная страница" })}
           </div>
         </div>
       </div>
@@ -421,8 +397,8 @@ export function renderPage({ site, stats, bookSizes, assets }) {
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <p>© 2026 ${esc(person.fullName)}<span class="sep" aria-hidden="true">·</span>${esc(person.city)}</p>
-      <p><a href="/files/imamgayazova-kardiolog-rezume.pdf" target="_blank" rel="noopener">Резюме</a><span class="sep" aria-hidden="true">·</span><a href="/privacy/">Персональные данные</a></p>
+      <p class="footer-line"><span class="footer-keep">© 2026 ${esc(person.fullName)}<span class="sep" aria-hidden="true">·</span></span><span class="footer-rest">${esc(person.city)}</span></p>
+      <p class="footer-line"><span class="footer-keep"><a href="/files/imamgayazova-kardiolog-rezume.pdf" target="_blank" rel="noopener">Резюме</a><span class="sep" aria-hidden="true">·</span></span><span class="footer-rest"><a href="/privacy/">Персональные данные</a></span></p>
     </div>
   </footer>
   <nav class="dock cta-row" aria-label="Быстрые действия">
@@ -431,28 +407,32 @@ export function renderPage({ site, stats, bookSizes, assets }) {
 
   <dialog class="sheet-dialog doc-sheet" id="doc-sheet" aria-modal="true" aria-labelledby="doc-sheet-title">
     <div class="sheet-panel">
-      <div class="sheet-head">${sheetClose("doc-sheet-close")}</div>
-      <p class="doc-sheet-type" id="doc-sheet-type"></p>
-      <h3 id="doc-sheet-title"></h3>
-      <dl class="doc-sheet-facts">
-        <div><dt>Организация</dt><dd id="doc-sheet-org"></dd></div>
-        <div><dt>Город</dt><dd id="doc-sheet-city"></dd></div>
-        <div><dt>Срок</dt><dd id="doc-sheet-period"></dd></div>
-        <div id="doc-sheet-hours-row"><dt>Объём</dt><dd id="doc-sheet-hours"></dd></div>
-      </dl>
-      <div class="doc-sheet-rows" id="doc-sheet-rows" hidden></div>
-      <p class="doc-sheet-text" id="doc-sheet-text"></p>
+      <div class="sheet-body">
+        <p class="doc-sheet-type" id="doc-sheet-type"></p>
+        <h3 id="doc-sheet-title" tabindex="-1"></h3>
+        <dl class="doc-sheet-facts">
+          <div><dt>Организация</dt><dd id="doc-sheet-org"></dd></div>
+          <div><dt>Город</dt><dd id="doc-sheet-city"></dd></div>
+          <div><dt>Срок</dt><dd id="doc-sheet-period"></dd></div>
+          <div id="doc-sheet-hours-row"><dt>Объём</dt><dd id="doc-sheet-hours"></dd></div>
+        </dl>
+        <div class="doc-sheet-rows" id="doc-sheet-rows" hidden></div>
+        <p class="doc-sheet-text" id="doc-sheet-text"></p>
+      </div>
+      ${sheetClose("doc-sheet-close")}
     </div>
   </dialog>
 
   <dialog class="sheet-dialog book-dialog" id="book-dialog" aria-modal="true" aria-labelledby="book-dialog-title">
     <div class="sheet-panel">
-      <div class="sheet-head">${sheetClose("book-dialog-close")}</div>
-      <img id="book-dialog-img" alt="">
-      <p id="book-dialog-author"></p>
-      <h3 id="book-dialog-title"></h3>
-      <p id="book-dialog-edition"></p>
-      <p id="book-dialog-why"></p>
+      <div class="sheet-body">
+        <img id="book-dialog-img" alt="">
+        <p id="book-dialog-author"></p>
+        <h3 id="book-dialog-title" tabindex="-1"></h3>
+        <p id="book-dialog-edition"></p>
+        <p id="book-dialog-why"></p>
+      </div>
+      ${sheetClose("book-dialog-close")}
     </div>
   </dialog>
   <script type="module" src="${esc(assets.forms)}"></script>

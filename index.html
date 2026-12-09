@@ -20,7 +20,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/img/apple-touch.png" sizes="180x180">
-  <link rel="stylesheet" href="/assets/css/site.css?v=a7c0d65310">
+  <link rel="stylesheet" href="/assets/css/site.css?v=bce1b9da2e">
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Physician","name":"Имамгаязова Камилла Эльдаровна","givenName":"Камилла","familyName":"Имамгаязова","additionalName":"Эльдаровна","jobTitle":"Кардиолог-терапевт","medicalSpecialty":["Кардиология","Терапия","Функциональная диагностика","Ультразвуковая диагностика"],"address":{"@type":"PostalAddress","addressLocality":"Москва","addressCountry":"RU"},"url":"https://kamilla-imamgayazova.ru/","image":"https://kamilla-imamgayazova.ru/assets/img/og.jpg","telephone":"+79991321509","email":"ima-kamilla2@yandex.ru","description":"Кардиолог-терапевт, функциональная диагностика и УЗИ. Взрослые и дети: частный приём в Москве и онлайн по России. ЭКГ, холтер, эхокардиография. Как подготовиться и как записаться.","knowsLanguage":["ru"],"availableService":[{"@type":"MedicalProcedure","name":"Консультация"},{"@type":"MedicalProcedure","name":"Онлайн-консультация"},{"@type":"MedicalProcedure","name":"ЭКГ"},{"@type":"MedicalProcedure","name":"Холтер ЭКГ"},{"@type":"MedicalProcedure","name":"СМАД"},{"@type":"MedicalProcedure","name":"ЭхоКГ"},{"@type":"MedicalProcedure","name":"УЗИ"},{"@type":"MedicalProcedure","name":"Расшифровка ЭКГ и холтера"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Как записаться?","acceptedAnswer":{"@type":"Answer","text":"Позвоните +7 (999) 132-15-09, напишите в Telegram @kamillaim, в WhatsApp или на ima-kamilla2@yandex.ru. Можно отправить форму на этой странице. Форма не заменяет экстренную помощь."}},{"@type":"Question","name":"Вы принимаете детей?","acceptedAnswer":{"@type":"Answer","text":"Да. На очном приёме в Москве — взрослых и детей. Пациентов из других городов консультирую онлайн."}},{"@type":"Question","name":"Как проходит онлайн-консультация и расшифровка ЭКГ?","acceptedAnswer":{"@type":"Answer","text":"Сначала списываемся по телефону, в Telegram или WhatsApp и договариваемся о времени. Запись ЭКГ или холтера отправляйте в мессенджер уже после этого. В форму на сайте файлы и медицинские подробности не прикладывайте."}},{"@type":"Question","name":"Нужно ли направление?","acceptedAnswer":{"@type":"Answer","text":"Зависит от того, как вы записываетесь и какое исследование назначено. Этот порядок ещё не опубликован: уточняется."}},{"@type":"Question","name":"Сколько стоит приём?","acceptedAnswer":{"@type":"Answer","text":"Стоимость на этой странице не опубликована. Её называют, когда договариваемся о записи."}},{"@type":"Question","name":"Исследования болезненные?","acceptedAnswer":{"@type":"Answer","text":"Обычные ЭКГ, холтер, трансторакальная эхокардиография и СМАД безболезненны. От электродов или манжеты может быть дискомфорт или раздражение кожи."}},{"@type":"Question","name":"Нужно ли голодать перед эхокардиографией?","acceptedAnswer":{"@type":"Answer","text":"Перед обычным ультразвуковым исследованием сердца через грудную клетку голод, как правило, не нужен. Если назначено другое исследование, подготовку говорит врач, который его назначил."}},{"@type":"Question","name":"Можно ли отменить лекарство накануне?","acceptedAnswer":{"@type":"Answer","text":"Нет, если это отдельно не сказал ваш лечащий врач. В дневнике холтера и СМАД отметьте, что и когда приняли."}},{"@type":"Question","name":"Куда звонить, если плохо прямо сейчас?","acceptedAnswer":{"@type":"Answer","text":"Звоните 103 или 112. Сайт, форма и мессенджер не для экстренной помощи."}}]}]</script>
 </head>
 <body>
@@ -559,7 +559,7 @@
           <div class="form-panel" role="tabpanel" id="panel-patient" aria-labelledby="tab-patient">
             <h2>Записаться или задать вопрос</h2>
             
-    <form class="form-card" data-form="patient" data-endpoint="https://formsubmit.co/ajax/ima-kamilla2@yandex.ru" data-subject="Сайт: запись или вопрос" data-source="Публичная страница" data-mail="mailto:ima-kamilla2@yandex.ru" data-telegram="https://t.me/kamillaim" novalidate>
+    <form class="form-card" data-form="patient" data-endpoint="https://formsubmit.co/ajax/ima-kamilla2@yandex.ru" data-subject="Сайт: запись или вопрос" data-source="Публичная страница" data-mail="mailto:ima-kamilla2@yandex.ru" data-phone="tel:+79991321509" data-telegram="https://t.me/kamillaim" data-whatsapp="https://wa.me/79991321509" novalidate>
       <p class="hp" aria-hidden="true">
         <label>Не заполняйте это поле<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
       </p>
@@ -611,14 +611,14 @@
         <input type="checkbox" name="consent" value="да" required>
         <span>Я даю <a href="/privacy/#consent">согласие на обработку персональных данных</a> (152-ФЗ).</span>
       </label>
-      <button class="btn btn-primary" type="submit">Отправить</button>
+      <button class="btn btn-primary" type="submit"><span class="btn-label">Отправить</span></button>
       <p class="form-status" data-status role="status" aria-live="polite"></p>
     </form>
           </div>
           <div class="form-panel" role="tabpanel" id="panel-employer" aria-labelledby="tab-employer">
             <h2 id="employer-form">Предложение о работе</h2>
             
-    <form class="form-card" data-form="job" data-endpoint="https://formsubmit.co/ajax/ima-kamilla2@yandex.ru" data-subject="Предложение о работе — сайт" data-source="Публичная страница" data-mail="mailto:ima-kamilla2@yandex.ru" data-telegram="https://t.me/kamillaim" novalidate>
+    <form class="form-card" data-form="job" data-endpoint="https://formsubmit.co/ajax/ima-kamilla2@yandex.ru" data-subject="Предложение о работе — сайт" data-source="Публичная страница" data-mail="mailto:ima-kamilla2@yandex.ru" data-phone="tel:+79991321509" data-telegram="https://t.me/kamillaim" data-whatsapp="https://wa.me/79991321509" novalidate>
       <p class="hp" aria-hidden="true">
         <label>Не заполняйте это поле<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
       </p>
@@ -675,7 +675,7 @@
         <input type="checkbox" name="consent" value="да" required>
         <span>Я даю <a href="/privacy/#consent">согласие на обработку персональных данных</a> (152-ФЗ).</span>
       </label>
-      <button class="btn btn-primary" type="submit">Отправить</button>
+      <button class="btn btn-primary" type="submit"><span class="btn-label">Отправить</span></button>
       <p class="form-status" data-status role="status" aria-live="polite"></p>
     </form>
           </div>
@@ -685,8 +685,8 @@
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <p>© 2026 Имамгаязова Камилла Эльдаровна<span class="sep" aria-hidden="true">·</span>Москва</p>
-      <p><a href="/files/imamgayazova-kardiolog-rezume.pdf" target="_blank" rel="noopener">Резюме</a><span class="sep" aria-hidden="true">·</span><a href="/privacy/">Персональные данные</a></p>
+      <p class="footer-line"><span class="footer-keep">© 2026 Имамгаязова Камилла Эльдаровна<span class="sep" aria-hidden="true">·</span></span><span class="footer-rest">Москва</span></p>
+      <p class="footer-line"><span class="footer-keep"><a href="/files/imamgayazova-kardiolog-rezume.pdf" target="_blank" rel="noopener">Резюме</a><span class="sep" aria-hidden="true">·</span></span><span class="footer-rest"><a href="/privacy/">Персональные данные</a></span></p>
     </div>
   </footer>
   <nav class="dock cta-row" aria-label="Быстрые действия">
@@ -722,7 +722,7 @@
       <p id="book-dialog-why"></p>
     </div>
   </dialog>
-  <script type="module" src="/assets/js/forms.js?v=8f47b80a62"></script>
-  <script type="module" src="/assets/js/public.js?v=11b9cdf1ec"></script>
+  <script type="module" src="/assets/js/forms.js?v=a270e2e07c"></script>
+  <script type="module" src="/assets/js/public.js?v=104c7e88c0"></script>
 </body>
 </html>

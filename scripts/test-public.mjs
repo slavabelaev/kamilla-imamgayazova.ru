@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const site = JSON.parse(await readFile(new URL("../data/site.json", import.meta.url), "utf8"));
 const css = await readFile(new URL("../assets/css/site.css", import.meta.url), "utf8");
+const formsJs = await readFile(new URL("../assets/js/forms.js", import.meta.url), "utf8");
 const desktopCss = css.slice(css.indexOf("@media (min-width: 1024px)"));
 const beforeDesktopCss = css.slice(0, css.indexOf("@media (min-width: 1024px)"));
 const privacy = await readFile(new URL("../privacy/index.html", import.meta.url), "utf8");
@@ -18,7 +19,8 @@ const need = [
   ["telegram icon", index.includes('aria-label="Написать в Telegram"') && index.includes("icon-btn-tg")],
   ["whatsapp icon", index.includes('aria-label="Написать в WhatsApp"') && index.includes("icon-btn-wa") && index.includes('href="https://wa.me/79991321509"')],
   ["phone icon", index.includes('aria-label="Позвонить"') && index.includes("icon-btn-phone")],
-  ["patient form", index.includes('data-form="patient"')],
+  ["patient form", index.includes('data-form="patient"') && index.includes('data-phone="tel:+79991321509"') && index.includes('data-whatsapp="https://wa.me/79991321509"') && index.includes('class="btn-label">Отправить</span>')],
+  ["form submit", formsJs.includes("AbortController") && formsJs.includes('referrerPolicy: "origin"') && formsJs.includes("15000") && formsJs.includes("_next") && formsJs.includes("Заявка отправлена. Мы свяжемся с вами.") && formsJs.includes("Activate Form") && !formsJs.includes('box.textContent = "Отправляем…"')],
   ["job form", index.includes('data-form="job"') && index.includes("Предложение о работе — сайт") && index.includes("Имя контактного лица") && index.includes("Организация / клиника")],
   ["resume footer", index.includes('href="/files/imamgayazova-kardiolog-rezume.pdf"') && index.includes('target="_blank"') && index.includes('rel="noopener"') && index.includes(">Резюме<") && !index.includes("download=") && !index.includes('id="employers"') && !index.includes(">Для работодателей<") && !index.includes(">Скачать резюме<") && !index.includes("#employers") && !index.includes("У меня есть код") && !index.includes("/hr/") && !index.includes("gate-sheet") && !privacy.includes("закрытом разделе") && !robots.includes("/hr/") && (() => {
     const footer = index.slice(index.indexOf('class="site-footer"'), index.indexOf("</footer>"));

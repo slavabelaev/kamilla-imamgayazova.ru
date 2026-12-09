@@ -6,10 +6,10 @@ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
   "'": "&#39;"
 }[char]));
 
-function shell({ kind, subject, email, telegramHref, source, extra = "" }) {
+function shell({ kind, subject, email, telegramHref, phoneHref = "", whatsappHref = "", source, extra = "" }) {
   const endpoint = `https://formsubmit.co/ajax/${email}`;
   return `
-    <form class="form-card" data-form="${esc(kind)}" data-endpoint="${esc(endpoint)}" data-subject="${esc(subject)}" data-source="${esc(source)}" data-mail="${esc(`mailto:${email}`)}" data-telegram="${esc(telegramHref)}" novalidate>
+    <form class="form-card" data-form="${esc(kind)}" data-endpoint="${esc(endpoint)}" data-subject="${esc(subject)}" data-source="${esc(source)}" data-mail="${esc(`mailto:${email}`)}" data-phone="${esc(phoneHref)}" data-telegram="${esc(telegramHref)}" data-whatsapp="${esc(whatsappHref)}" novalidate>
       <p class="hp" aria-hidden="true">
         <label>Не заполняйте это поле<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
       </p>
@@ -18,7 +18,7 @@ function shell({ kind, subject, email, telegramHref, source, extra = "" }) {
         <input type="checkbox" name="consent" value="да" required>
         <span>Я даю <a href="/privacy/#consent">согласие на обработку персональных данных</a> (152-ФЗ).</span>
       </label>
-      <button class="btn btn-primary" type="submit">Отправить</button>
+      <button class="btn btn-primary" type="submit"><span class="btn-label">Отправить</span></button>
       <p class="form-status" data-status role="status" aria-live="polite"></p>
     </form>`;
 }
@@ -50,12 +50,14 @@ function reachFields(prefix) {
     </div>`;
 }
 
-export function patientFormMarkup({ email, telegramHref, source = "Публичная страница" }) {
+export function patientFormMarkup({ email, telegramHref, phoneHref = "", whatsappHref = "", source = "Публичная страница" }) {
   return shell({
     kind: "patient",
     subject: "Сайт: запись или вопрос",
     email,
     telegramHref,
+    phoneHref,
+    whatsappHref,
     source,
     extra: `
       <p class="field"><label for="ask-name">Имя</label><input id="ask-name" name="name" autocomplete="name" required></p>
@@ -77,12 +79,14 @@ export function patientFormMarkup({ email, telegramHref, source = "Публич�
   });
 }
 
-export function jobOfferFormMarkup({ email, telegramHref, source = "Публичная страница", idPrefix = "offer" }) {
+export function jobOfferFormMarkup({ email, telegramHref, phoneHref = "", whatsappHref = "", source = "Публичная страница", idPrefix = "offer" }) {
   return shell({
     kind: "job",
     subject: "Предложение о работе — сайт",
     email,
     telegramHref,
+    phoneHref,
+    whatsappHref,
     source,
     extra: `
       <div class="form-grid two">
@@ -173,18 +177,99 @@ const LABELS = {
   consent: "Согласие на обработку персональных данных"
 };
 
-function fallback(form, box) {
+function contactLink(href, text, external) {
+  const link = document.createElement("a");
+  link.href = href;
+  link.textContent = text;
+  if (external) {
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
+  return link;
+}
+
+function fallback(form, box, lead) {
+  box.className = "form-status is-error";
   box.replaceChildren();
-  box.append(document.createTextNode("Не удалось отправить. Напишите напрямую: "));
-  const mail = document.createElement("a");
-  mail.href = form.dataset.mail;
-  mail.textContent = "на почту";
-  const tg = document.createElement("a");
-  tg.href = form.dataset.telegram;
-  tg.target = "_blank";
-  tg.rel = "noopener noreferrer";
-  tg.textContent = "в Telegram";
-  box.append(mail, document.createTextNode(" или "), tg, document.createTextNode("."));
+  box.append(document.createTextNode(lead));
+  const links = [
+    form.dataset.phone ? contactLink(form.dataset.phone, "позвонить") : null,
+    form.dataset.telegram ? contactLink(form.dataset.telegram, "Telegram", true) : null,
+    form.dataset.whatsapp ? contactLink(form.dataset.whatsapp, "WhatsApp", true) : null,
+    form.dataset.mail ? contactLink(form.dataset.mail, "почту") : null
+  ].filter(Boolean);
+  links.forEach((link, index) => {
+    if (index) box.append(document.createTextNode(index === links.length - 1 ? " или " : ", "));
+    box.append(link);
+  });
+  box.append(document.createTextNode("."));
+}
+
+function showSuccess(form) {
+  const panel = document.createElement("div");
+  panel.className = "form-success";
+  panel.setAttribute("role", "status");
+  panel.tabIndex = -1;
+  panel.textContent = "Заявка отправлена. Мы свяжемся с вами.";
+  form.replaceWith(panel);
+  panel.focus();
+}
+
+function setSending(button, on) {
+  const label = button.querySelector(".btn-label");
+  button.disabled = on;
+  button.setAttribute("aria-busy", String(on));
+  if (on) {
+    if (label) label.hidden = true;
+    if (!button.querySelector(".btn-wait")) {
+      const wait = document.createElement("span");
+      wait.className = "btn-wait";
+      const spinner = document.createElement("span");
+      spinner.className = "spinner";
+      spinner.setAttribute("aria-hidden", "true");
+      const text = document.createElement("span");
+      text.className = "visually-hidden";
+      text.textContent = "Отправляем…";
+      wait.append(spinner, text);
+      button.append(wait);
+    }
+  } else {
+    if (label) label.hidden = false;
+    button.querySelector(".btn-wait")?.remove();
+  }
+}
+
+function needsActivation(message) {
+  return /activ/i.test(message);
+}
+
+function failAndPost(form, box, button, data) {
+  fallback(form, box, "Не удалось отправить. Напишите напрямую: ");
+  setSending(button, false);
+  form.removeAttribute("aria-busy");
+  postClassic(form, data);
+}
+
+function postClassic(form, data) {
+  const classic = document.createElement("form");
+  classic.method = "POST";
+  classic.action = form.dataset.endpoint.replace("/ajax/", "/");
+  classic.referrerPolicy = "origin";
+  classic.acceptCharset = "UTF-8";
+  const next = new URL(location.href);
+  next.hash = "ask";
+  next.searchParams.set("sent", form.dataset.form || "1");
+  const fields = { ...data, _next: next.toString(), _captcha: "false" };
+  for (const [name, value] of Object.entries(fields)) {
+    if (value == null || value === "") continue;
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = name;
+    input.value = String(value);
+    classic.append(input);
+  }
+  document.body.append(classic);
+  classic.submit();
 }
 
 function maskPhone(input) {
@@ -245,18 +330,15 @@ function bind(form) {
   bindReach(form);
   const box = form.querySelector("[data-status]");
   const button = form.querySelector("[type=submit]");
-  const idle = button.textContent;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (button.disabled) return;
     box.className = "form-status";
     box.textContent = "";
     if (!form.reportValidity()) return;
     const honey = form.querySelector("[name=_honey]");
     if (honey && honey.value.trim()) {
-      box.className = "form-status is-ok";
-      box.textContent = "Сообщение отправлено.";
-      form.reset();
-      syncReach(form);
+      showSuccess(form);
       return;
     }
     const data = { _template: "table", _captcha: "false", _honey: "", _subject: form.dataset.subject, Источник: form.dataset.source };
@@ -270,37 +352,55 @@ function bind(form) {
     }
     const reachMail = form.querySelector(".reach-method.is-on input[name=reachEmail]");
     if (reachMail && !reachMail.disabled && reachMail.value.trim()) data._replyto = reachMail.value.trim();
-    button.disabled = true;
-    box.textContent = "Отправляем…";
+    setSending(button, true);
+    form.setAttribute("aria-busy", "true");
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
     try {
       const response = await fetch(form.dataset.endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
+        referrerPolicy: "origin",
+        signal: controller.signal
       });
-      if (!response.ok) throw new Error(String(response.status));
       const payload = await response.json().catch(() => ({}));
-      if (payload.success === false || payload.success === "false") throw new Error("rejected");
-      box.className = "form-status is-ok";
-      box.textContent = "Сообщение отправлено. Ответ придёт выбранным способом связи.";
-      form.reset();
-      syncReach(form);
+      const message = String(payload.message || "");
+      if (response.ok && String(payload.success) === "true") {
+        showSuccess(form);
+        return;
+      }
+      if (needsActivation(message)) {
+        fallback(form, box, "Форма ещё не подтверждена. На почту пришло письмо от FormSubmit со ссылкой Activate Form — его нужно открыть один раз, иначе заявки не доходят. Пока напишите напрямую: ");
+        setSending(button, false);
+        form.removeAttribute("aria-busy");
+        return;
+      }
+      failAndPost(form, box, button, data);
     } catch {
-      box.className = "form-status is-error";
-      fallback(form, box);
+      failAndPost(form, box, button, data);
     } finally {
-      button.disabled = false;
-      button.textContent = idle;
+      clearTimeout(timer);
     }
   });
 }
 
 export function bindForms(root = document) {
+  const sent = typeof location !== "undefined" ? new URLSearchParams(location.search).get("sent") : "";
   root.querySelectorAll("form[data-form]").forEach((form) => {
+    if (sent && sent === form.dataset.form) {
+      showSuccess(form);
+      return;
+    }
     if (form.dataset.bound === "1") return;
     form.dataset.bound = "1";
     bind(form);
   });
+  if (sent && typeof history !== "undefined") {
+    const url = new URL(location.href);
+    url.searchParams.delete("sent");
+    history.replaceState(null, "", url);
+  }
 }
 
 if (typeof document !== "undefined") {

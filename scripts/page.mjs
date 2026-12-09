@@ -409,11 +409,11 @@ export function renderPage({ site, stats, bookSizes, assets }) {
           </div>
           <div class="form-panel" role="tabpanel" id="panel-patient" aria-labelledby="tab-patient">
             <h2>Записаться или задать вопрос</h2>
-            ${patientFormMarkup({ email: c.email, telegramHref: c.telegramHref })}
+            ${patientFormMarkup({ email: c.email, telegramHref: c.telegramHref, phoneHref: c.phoneHref, whatsappHref: c.whatsappHref })}
           </div>
           <div class="form-panel" role="tabpanel" id="panel-employer" aria-labelledby="tab-employer">
             <h2 id="employer-form">Предложение о работе</h2>
-            ${jobOfferFormMarkup({ email: c.email, telegramHref: c.telegramHref, source: "Публичная страница" })}
+            ${jobOfferFormMarkup({ email: c.email, telegramHref: c.telegramHref, phoneHref: c.phoneHref, whatsappHref: c.whatsappHref, source: "Публичная страница" })}
           </div>
         </div>
       </div>
@@ -421,8 +421,8 @@ export function renderPage({ site, stats, bookSizes, assets }) {
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <p>© 2026 ${esc(person.fullName)}<span class="sep" aria-hidden="true">·</span>${esc(person.city)}</p>
-      <p><a href="/files/imamgayazova-kardiolog-rezume.pdf" target="_blank" rel="noopener">Резюме</a><span class="sep" aria-hidden="true">·</span><a href="/privacy/">Персональные данные</a></p>
+      <p class="footer-line"><span class="footer-keep">© 2026 ${esc(person.fullName)}<span class="sep" aria-hidden="true">·</span></span><span class="footer-rest">${esc(person.city)}</span></p>
+      <p class="footer-line"><span class="footer-keep"><a href="/files/imamgayazova-kardiolog-rezume.pdf" target="_blank" rel="noopener">Резюме</a><span class="sep" aria-hidden="true">·</span></span><span class="footer-rest"><a href="/privacy/">Персональные данные</a></span></p>
     </div>
   </footer>
   <nav class="dock cta-row" aria-label="Быстрые действия">

@@ -105,21 +105,50 @@ function timelineBody(item) {
   return `<p class="tl-text">${esc(item.text)}</p>${note}`;
 }
 
-function timeline(items) {
+function calendarYear(year) {
+  if (/^\d{4}[–-]\d{4}$/.test(year)) return "";
+  const match = year.match(/^([а-яё]+)\.?\s+(\d{4})$/i) || year.match(/^(\d{4})$/);
+  return match ? match[match.length - 1] : "";
+}
+
+function monthLabel(year) {
+  const match = year.match(/^([а-яё]+)\.?\s+\d{4}$/i);
+  if (!match) return "";
+  const names = { дек: "Декабрь" };
+  return names[match[1].toLowerCase()] || "";
+}
+
+function timeline(items, options = {}) {
   const groups = [];
   for (const item of items) {
     const last = groups.at(-1);
-    if (item.year === "2021" && last?.year === "2021") last.items.push(item);
-    else groups.push({ year: item.year, highlight: Boolean(item.highlight), icon: item.icon, items: [item] });
+    const key = options.mergeYears ? calendarYear(item.year) : "";
+    const same = options.mergeYears
+      ? Boolean(key && last?.key === key)
+      : item.year === "2021" && last?.year === "2021";
+    if (same) last.items.push(item);
+    else groups.push({ year: item.year, key, highlight: Boolean(item.highlight), icon: item.icon, items: [item] });
   }
   const rows = groups.map((group) => {
-    const body = group.items.length > 1
-      ? `<ul class="tl-list">${group.items.map((item) => `<li>${timelineBody(item)}</li>`).join("")}</ul>`
-      : timelineBody(group.items[0]);
+    const merged = group.items.length > 1;
+    const year = merged && group.key ? group.key : group.year;
+    let body;
+    if (merged) {
+      const notes = [];
+      const bullets = group.items.map((item) => {
+        if (item.patient && !notes.includes(item.patient)) notes.push(item.patient);
+        const month = monthLabel(item.year);
+        const text = month ? `${month}. ${item.text}` : item.text;
+        return `<li><p class="tl-text">${esc(text)}</p></li>`;
+      }).join("");
+      body = `<ul class="tl-list">${bullets}</ul>${notes.map((note) => `<p class="tl-note">${esc(note)}</p>`).join("")}`;
+    } else {
+      body = timelineBody(group.items[0]);
+    }
     return `<li class="tl${group.highlight ? " is-now" : ""}">
       <span class="tl-mark">${ICONS[group.icon] || ICONS.heart}</span>
       <div>
-        <p class="tl-year">${esc(group.year)}</p>
+        <p class="tl-year">${esc(year)}</p>
         ${body}
       </div>
     </li>`;
@@ -138,7 +167,7 @@ function pathColumns(items) {
   }
   return `<div class="path-single">${timeline(items)}</div>
         <div class="path-cols">
-          <div class="path-col">${timeline(education)}</div>
+          <div class="path-col">${timeline(education, { mergeYears: true })}</div>
           <div class="path-col">${timeline(experience)}</div>
         </div>`;
 }

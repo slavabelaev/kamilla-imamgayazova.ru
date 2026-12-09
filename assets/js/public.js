@@ -1,0 +1,118 @@
+const nav = document.querySelector(".nav");
+const menuButton = document.querySelector("[data-menu]");
+function setMenu(open) {
+  nav.classList.toggle("is-open", open);
+  menuButton.setAttribute("aria-expanded", String(open));
+  menuButton.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+}
+menuButton?.addEventListener("click", () => {
+  setMenu(menuButton.getAttribute("aria-expanded") !== "true");
+});
+nav?.querySelectorAll("a").forEach((link) => {
+  link.addEventListener("click", () => setMenu(false));
+});
+
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function bindSliders() {
+  document.querySelectorAll("[data-slider]").forEach((root) => {
+    const track = root.querySelector(".slider-track");
+    if (!track) return;
+    const behavior = reduced ? "auto" : "smooth";
+    const step = (direction) => track.scrollBy({ left: direction * Math.round(track.clientWidth * 0.8), behavior });
+    root.querySelector("[data-prev]")?.addEventListener("click", () => step(-1));
+    root.querySelector("[data-next]")?.addEventListener("click", () => step(1));
+    track.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") { event.preventDefault(); step(1); }
+      if (event.key === "ArrowLeft") { event.preventDefault(); step(-1); }
+    });
+  });
+}
+bindSliders();
+
+const formTabs = document.querySelector(".form-tabs");
+if (formTabs) {
+  const tabs = [...formTabs.querySelectorAll("[role=tab]")];
+  const panels = [...formTabs.querySelectorAll("[role=tabpanel]")];
+  formTabs.classList.add("is-ready");
+  function selectTab(id, focus) {
+    tabs.forEach((tab) => {
+      const on = tab.id === id;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+      if (on && focus) tab.focus();
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.getAttribute("aria-labelledby") !== id;
+    });
+  }
+  function tabForHash(hash) {
+    return hash === "#employer-form" ? "tab-employer" : "tab-patient";
+  }
+  selectTab(tabForHash(location.hash), false);
+  formTabs.querySelector("[role=tablist]")?.addEventListener("keydown", (event) => {
+    const index = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+    let next = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") next = tabs[(index + 1) % tabs.length];
+    if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = tabs[(index - 1 + tabs.length) % tabs.length];
+    if (event.key === "Home") next = tabs[0];
+    if (event.key === "End") next = tabs[tabs.length - 1];
+    if (!next) return;
+    event.preventDefault();
+    selectTab(next.id, true);
+  });
+  tabs.forEach((tab) => tab.addEventListener("click", () => selectTab(tab.id, false)));
+  document.querySelectorAll('a[href="#ask"], a[href="#employer-form"]').forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const href = link.getAttribute("href");
+      event.preventDefault();
+      selectTab(tabForHash(href), false);
+      history.pushState(null, "", href);
+      document.getElementById("ask")?.scrollIntoView({ block: "start" });
+    });
+  });
+  window.addEventListener("hashchange", () => selectTab(tabForHash(location.hash), false));
+}
+
+const heroActions = document.querySelector("#hero .hero-actions");
+const dock = document.querySelector(".dock");
+if (heroActions && dock && "IntersectionObserver" in window) {
+  const navBar = document.querySelector(".nav");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.body.classList.add("dock-controlled");
+  dock.classList.add("dock-instant");
+  const headerOffset = () => (navBar ? Math.ceil(navBar.getBoundingClientRect().height) : 0);
+  const applyDock = (heroVisible) => {
+    dock.classList.toggle("is-hidden", heroVisible);
+    dock.setAttribute("aria-hidden", heroVisible ? "true" : "false");
+    dock.toggleAttribute("inert", heroVisible);
+    document.body.classList.toggle("dock-on", !heroVisible);
+    document.documentElement.classList.toggle("dock-off", heroVisible);
+  };
+  const heroVisibleNow = () => {
+    const rect = heroActions.getBoundingClientRect();
+    return rect.bottom > headerOffset() && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth;
+  };
+  applyDock(heroVisibleNow());
+  const observer = new IntersectionObserver(([entry]) => {
+    applyDock(entry.isIntersecting);
+  }, { threshold: 0, rootMargin: `-${headerOffset()}px 0px 0px 0px` });
+  observer.observe(heroActions);
+  if (!reducedMotion) requestAnimationFrame(() => dock.classList.remove("dock-instant"));
+}
+
+const bookDialog = document.getElementById("book-dialog");
+document.querySelectorAll(".book").forEach((button) => {
+  button.addEventListener("click", () => {
+    const img = document.getElementById("book-dialog-img");
+    img.src = button.dataset.image;
+    img.alt = button.dataset.title || "";
+    document.getElementById("book-dialog-author").textContent = button.dataset.author || "";
+    document.getElementById("book-dialog-title").textContent = button.dataset.title || "";
+    document.getElementById("book-dialog-edition").textContent = button.dataset.edition && button.dataset.edition !== "[уточнить]"
+      ? `Издание: ${button.dataset.edition}` : "";
+    document.getElementById("book-dialog-why").textContent = button.dataset.why || "";
+    bookDialog.showModal();
+  });
+});
+document.getElementById("book-dialog-close")?.addEventListener("click", () => bookDialog.close());

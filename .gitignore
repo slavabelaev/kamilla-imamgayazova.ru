@@ -1,0 +1,6 @@
+private/
+node_modules/
+.DS_Store
+*.log
+.env
+private/access-codes.txt

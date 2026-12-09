@@ -12,6 +12,10 @@ const rich = (value) => esc(value).replaceAll("[уточнить]", '<span class
 
 const stroke = "fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"";
 
+function sheetClose(id) {
+  return `<button class="sheet-x" type="button" id="${id}" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path ${stroke} d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+}
+
 const ICONS = {
   travel: `<svg viewBox="0 0 24 24" aria-hidden="true"><path ${stroke} d="M2 12h20M12 12 7 7M12 12 7 17M12 12l8-3M12 12l8 3"/></svg>`,
   award: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle ${stroke} cx="12" cy="8" r="4"/><path ${stroke} d="M9 12.5 8 21l4-2 4 2-1-8.5"/></svg>`,
@@ -121,6 +125,22 @@ function timeline(items) {
     </li>`;
   }).join("");
   return `<ol class="timeline">${rows}</ol>`;
+}
+
+const educationIds = new Set(["bsmu-2019", "covid-2020", "residency-2021", "fd-2021", "rmanpo-2022", "avia-2022", "tachy-2022", "cardio-2025", "echo-2025", "us-2026"]);
+const experienceIds = new Set(["romania-2017", "georgia-2018", "red-zone-2021", "research-2021", "practice-2023", "now"]);
+
+function pathColumns(items) {
+  const education = items.filter((item) => educationIds.has(item.id));
+  const experience = items.filter((item) => experienceIds.has(item.id));
+  if (education.length + experience.length !== items.length) {
+    throw new Error("timeline item is neither education nor experience");
+  }
+  return `<div class="path-single">${timeline(items)}</div>
+        <div class="path-cols">
+          <div class="path-col">${timeline(education)}</div>
+          <div class="path-col">${timeline(experience)}</div>
+        </div>`;
 }
 
 export function renderPage({ site, stats, bookSizes, assets }) {
@@ -286,7 +306,6 @@ export function renderPage({ site, stats, bookSizes, assets }) {
         ${optionalLine("Адрес приёма", site.optional.address)}
         ${optionalLine("Стоимость", site.optional.prices)}
         ${optionalLine("Какие области УЗИ", site.optional.ultrasoundScope)}
-        <p class="lede study-lede">${esc(site.disclaimer)}</p>
         <div class="folds">${studies}</div>
       </div>
     </section>
@@ -327,7 +346,7 @@ export function renderPage({ site, stats, bookSizes, assets }) {
       <div class="wrap path-wrap">
         <h2>Образование и опыт</h2>
         <p class="lede">Короткая лента. Список документов — в разделе выше.</p>
-        ${timeline(site.timeline.filter((item) => item.id !== "accreditation"))}
+        ${pathColumns(site.timeline.filter((item) => item.id !== "accreditation"))}
       </div>
     </section>
 
@@ -373,35 +392,39 @@ export function renderPage({ site, stats, bookSizes, assets }) {
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <p>${esc(person.fullName)} · ${esc(person.city)}</p>
-      <p><a href="/files/imamgayazova-kardiolog-rezume.pdf" target="_blank" rel="noopener">Резюме</a> · <a href="/privacy/">Персональные данные</a></p>
+      <p>© 2026 ${esc(person.fullName)}<span class="sep" aria-hidden="true">·</span>${esc(person.city)}</p>
+      <p><a href="/files/imamgayazova-kardiolog-rezume.pdf" target="_blank" rel="noopener">Резюме</a><span class="sep" aria-hidden="true">·</span><a href="/privacy/">Персональные данные</a></p>
     </div>
   </footer>
   <nav class="dock cta-row" aria-label="Быстрые действия">
     ${ctaRow(c)}
   </nav>
 
-  <dialog class="doc-sheet" id="doc-sheet" aria-modal="true" aria-labelledby="doc-sheet-title">
-    <div class="doc-sheet-bar"><button class="sheet-close" type="button" id="doc-sheet-close">Закрыть</button></div>
-    <p class="doc-sheet-type" id="doc-sheet-type"></p>
-    <h3 id="doc-sheet-title"></h3>
-    <dl class="doc-sheet-facts">
-      <div><dt>Организация</dt><dd id="doc-sheet-org"></dd></div>
-      <div><dt>Город</dt><dd id="doc-sheet-city"></dd></div>
-      <div><dt>Срок</dt><dd id="doc-sheet-period"></dd></div>
-      <div id="doc-sheet-hours-row"><dt>Объём</dt><dd id="doc-sheet-hours"></dd></div>
-    </dl>
-    <div class="doc-sheet-rows" id="doc-sheet-rows" hidden></div>
-    <p class="doc-sheet-text" id="doc-sheet-text"></p>
+  <dialog class="sheet-dialog doc-sheet" id="doc-sheet" aria-modal="true" aria-labelledby="doc-sheet-title">
+    <div class="sheet-panel">
+      <div class="sheet-head">${sheetClose("doc-sheet-close")}</div>
+      <p class="doc-sheet-type" id="doc-sheet-type"></p>
+      <h3 id="doc-sheet-title"></h3>
+      <dl class="doc-sheet-facts">
+        <div><dt>Организация</dt><dd id="doc-sheet-org"></dd></div>
+        <div><dt>Город</dt><dd id="doc-sheet-city"></dd></div>
+        <div><dt>Срок</dt><dd id="doc-sheet-period"></dd></div>
+        <div id="doc-sheet-hours-row"><dt>Объём</dt><dd id="doc-sheet-hours"></dd></div>
+      </dl>
+      <div class="doc-sheet-rows" id="doc-sheet-rows" hidden></div>
+      <p class="doc-sheet-text" id="doc-sheet-text"></p>
+    </div>
   </dialog>
 
-  <dialog class="book-dialog" id="book-dialog" aria-labelledby="book-dialog-title">
-    <button class="sheet-close" type="button" id="book-dialog-close">Закрыть</button>
-    <img id="book-dialog-img" alt="">
-    <p id="book-dialog-author"></p>
-    <h3 id="book-dialog-title"></h3>
-    <p id="book-dialog-edition"></p>
-    <p id="book-dialog-why"></p>
+  <dialog class="sheet-dialog book-dialog" id="book-dialog" aria-modal="true" aria-labelledby="book-dialog-title">
+    <div class="sheet-panel">
+      <div class="sheet-head">${sheetClose("book-dialog-close")}</div>
+      <img id="book-dialog-img" alt="">
+      <p id="book-dialog-author"></p>
+      <h3 id="book-dialog-title"></h3>
+      <p id="book-dialog-edition"></p>
+      <p id="book-dialog-why"></p>
+    </div>
   </dialog>
   <script type="module" src="${esc(assets.forms)}"></script>
   <script type="module" src="${esc(assets.publicJs)}"></script>

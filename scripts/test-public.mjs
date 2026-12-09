@@ -1,6 +1,10 @@
 import { readFile } from "node:fs/promises";
 
 const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const site = JSON.parse(await readFile(new URL("../data/site.json", import.meta.url), "utf8"));
+const css = await readFile(new URL("../assets/css/site.css", import.meta.url), "utf8");
+const desktopCss = css.slice(css.indexOf("@media (min-width: 1024px)"));
+const beforeDesktopCss = css.slice(0, css.indexOf("@media (min-width: 1024px)"));
 const privacy = await readFile(new URL("../privacy/index.html", import.meta.url), "utf8");
 const robots = await readFile(new URL("../robots.txt", import.meta.url), "utf8");
 const iconLinks = (html) => html.includes('rel="icon" href="/favicon.svg"')
@@ -19,11 +23,17 @@ const need = [
   ["resume footer", index.includes('href="/files/imamgayazova-kardiolog-rezume.pdf"') && index.includes('target="_blank"') && index.includes('rel="noopener"') && index.includes(">Резюме<") && !index.includes("download=") && !index.includes('id="employers"') && !index.includes(">Для работодателей<") && !index.includes(">Скачать резюме<") && !index.includes("#employers") && !index.includes("У меня есть код") && !index.includes("/hr/") && !index.includes("gate-sheet") && !privacy.includes("закрытом разделе") && !robots.includes("/hr/")],
   ["no footer resume", !index.includes("Скачать резюме (PDF)") && !privacy.includes("Скачать резюме (PDF)")],
   ["form tabs", index.includes(">Пациентам<") && index.includes(">Работодателям<")],
-  ["documents nav", index.includes('href="#documents"') && index.includes(">Документы<") && index.indexOf('href="#documents"') < index.indexOf('href="#path"') && index.indexOf('href="#studies"') < index.indexOf('href="#documents"')],
+  ["documents nav", index.includes('href="#documents"') && index.includes(">Документы<") && index.indexOf('href="#care"') < index.indexOf('href="#documents"') && index.indexOf('href="#documents"') < index.indexOf('href="#path"') && index.includes('href="#care">Чем помогу</a>') && !index.includes(">Исследования</a>") && !index.includes("<h2>Исследования</h2>")],
+  ["merged care", index.includes('id="care"') && index.includes('<h2 id="studies">Чем помогу</h2>') && index.includes(">Консультация</h3>") && index.includes(">Онлайн-консультация</h3>") && !index.includes(">Эхокардиография</h3>") && !index.includes(">ЭКГ и холтер</h3>") && index.includes('class="fold study"') && index.includes("Как подготовиться.") && index.includes("Сколько длится.") && index.includes("Что взять.") && !index.includes("Что взять с собой.") && !index.includes("Кому и зачем.") && index.includes("Файл записи отправьте в Telegram или WhatsApp после того, как мы свяжемся.") && index.includes("В форму на сайте медицинские файлы не прикладывайте.") && index.includes("Назначают при боли в груди, перебоях, сердцебиении, одышке, обмороках, для контроля давления и перед некоторыми операциями.") && !index.includes("Нужна ли она вам, решает врач.")],
+  ["about columns", index.includes('class="about-lead"') && index.includes('class="about-work"') && index.includes("Я выросла в семье врачей") && index.includes(">Как я работаю</h3>") && index.includes("Как проходит запись и приём")],
+  ["study data kept", site.services.map((item) => item.title).join("|") === "Консультация|Онлайн-консультация" && ["ecg", "holter", "abpm", "echo", "us"].every((id) => {
+    const study = site.studies.find((item) => item.id === id);
+    return study?.forWhom && study.prepare && study.duration && study.bring && study.forWhom.includes(study.forWhom.slice(0, study.forWhom.indexOf(". ") + 1));
+  }) && site.studies.some((item) => item.id === "ecg-reading" && item.text.startsWith("Файл записи отправьте") && !item.prepare) && site.studies.find((item) => item.id === "ecg").forWhom.endsWith("решает врач.")],
   ["honeypot", index.includes('name="_honey"')],
   ["no workplace label", !index.includes("Место работы")],
   ["privacy policy", privacy.includes("Политика обработки персональных данных") && privacy.includes('id="consent"') && privacy.includes("Редакция от 8 декабря 2026") && privacy.includes("formsubmit.co") && privacy.includes("GitHub Pages") && !privacy.toLowerCase().includes("чер" + "новик") && !index.toLowerCase().includes("чер" + "новик") && index.includes('href="/privacy/#consent"') && index.includes('type="checkbox" name="consent"') && !index.includes('name="consent" value="да" checked')],
-  ["library slider", index.includes('class="slider library-slider"') && index.includes('role="region"') && index.includes('aria-label="Библиотека"') && index.includes('tabindex="0"') && index.includes('class="book"')],
+  ["library slider", index.includes('class="slider library-slider"') && index.includes('role="region"') && index.includes('aria-label="Библиотека"') && index.includes('tabindex="0"') && index.includes('class="book"') && beforeDesktopCss.includes("--cover-h: 168px") && !beforeDesktopCss.includes("240px") && desktopCss.includes(".library-slider { --cover-h: 240px; }") && desktopCss.includes(".library-slider .slider-nav { display: none; }") && !css.includes("touch-action") && !css.includes("column-count") && css.includes("scroll-snap-type: none") && desktopCss.includes("#contacts .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }") && desktopCss.includes("justify-content: space-between; align-items: center;") && desktopCss.includes(".about-lead, .about-work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);")],
   ["timeline 2021", (index.match(/<p class="tl-year">2021<\/p>/g) || []).length === 1 && index.includes('class="tl-list"') && index.includes("Ординатура по терапии") && index.includes("красной зоне") && index.includes("504 часа") && index.includes("МЕДТРЕЙН") && index.includes("Опыт работы с тяжёлыми пациентами") && index.includes("сама объясняю результат") && index.includes("Призвание") && index.includes(">2018<") && index.includes("РМАНПО") && !index.includes("4 месяца")],
   ["cname", cname.length > 0],
   ["no contraindication notice", !index.includes("Имеются противопоказания") && !index.includes("необходима консультация специалиста")],

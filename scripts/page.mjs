@@ -158,14 +158,27 @@ export function renderPage({ site, stats, bookSizes, assets }) {
     </button>`;
   }).join("");
   const foldMark = `<svg class="fold-icon" viewBox="0 0 24 24" aria-hidden="true"><path ${stroke} d="m6 9 6 6 6-6"/></svg>`;
-  const studies = site.studies.map((study) => `
-    <details class="fold">
-      <summary><span>${esc(study.title)}</span>${foldMark}</summary>
-      <p><strong>Кому и зачем.</strong> ${esc(study.forWhom)}</p>
+  const purposeLine = (forWhom) => {
+    const cut = forWhom.indexOf(". ");
+    return cut === -1 ? forWhom : forWhom.slice(0, cut + 1);
+  };
+  const studies = site.studies.map((study) => {
+    if (!study.prepare) {
+      return `<div class="fold study-note">
+        <p class="study-title">${esc(study.title)}</p>
+        <p class="study-text">${esc(study.text)}</p>
+      </div>`;
+    }
+    return `<details class="fold study">
+      <summary><span class="study-copy"><span class="study-title">${esc(study.title)}</span><span class="study-why">${esc(purposeLine(study.forWhom))}</span></span>${foldMark}</summary>
       <p><strong>Как подготовиться.</strong> ${esc(study.prepare)}</p>
       <p><strong>Сколько длится.</strong> ${esc(study.duration)}</p>
-      <p><strong>Что взять с собой.</strong> ${esc(study.bring)}</p>
-    </details>`).join("");
+      <p><strong>Что взять.</strong> ${esc(study.bring)}</p>
+    </details>`;
+  }).join("");
+  const aboutAt = site.about.paragraphs[0].indexOf("Сердце редко");
+  const aboutLeft = aboutAt > 0 ? site.about.paragraphs[0].slice(0, aboutAt).trimEnd() : site.about.paragraphs[0];
+  const aboutRight = aboutAt > 0 ? site.about.paragraphs[0].slice(aboutAt) : "";
   const faq = site.faq.map((item) => `
     <details class="fold">
       <summary><span>${esc(item.q)}</span>${foldMark}</summary>
@@ -188,7 +201,7 @@ export function renderPage({ site, stats, bookSizes, assets }) {
       email: c.email,
       description: site.site.description,
       knowsLanguage: ["ru"],
-      availableService: site.services.map((item) => ({ "@type": "MedicalProcedure", name: item.title }))
+      availableService: [...site.services, ...site.studies].map((item) => ({ "@type": "MedicalProcedure", name: item.title }))
     },
     {
       "@context": "https://schema.org",
@@ -238,9 +251,8 @@ export function renderPage({ site, stats, bookSizes, assets }) {
         </span>
       </button>
       <ul class="nav-links" id="site-nav">
-        <li><a href="#care">Услуги</a></li>
+        <li><a href="#care">Чем помогу</a></li>
         <li><a href="#about">Обо мне</a></li>
-        <li><a href="#studies">Исследования</a></li>
         <li><a href="#documents">Документы</a></li>
         <li><a href="#path">Путь</a></li>
         <li><a href="#ask">Запись</a></li>
@@ -267,32 +279,33 @@ export function renderPage({ site, stats, bookSizes, assets }) {
 
     <section class="section" id="care">
       <div class="wrap">
-        <h2>Чем помогу</h2>
+        <h2 id="studies">Чем помогу</h2>
         <ul class="services">
           ${site.services.map((item) => `<li><h3>${esc(item.title)}</h3><p>${esc(item.text)}</p></li>`).join("")}
         </ul>
         ${optionalLine("Адрес приёма", site.optional.address)}
         ${optionalLine("Стоимость", site.optional.prices)}
         ${optionalLine("Какие области УЗИ", site.optional.ultrasoundScope)}
+        <p class="lede study-lede">${esc(site.disclaimer)}</p>
+        <div class="folds">${studies}</div>
       </div>
     </section>
 
     <section class="section" id="about">
-      <div class="wrap prose">
+      <div class="wrap prose about-wrap">
         <h2>${esc(site.about.title)}</h2>
-        <p>${esc(site.about.paragraphs[0])}</p>
+        <p class="about-lead"><span>${esc(aboutLeft)} </span><span>${esc(aboutRight)}</span></p>
         <h3>${esc(site.about.workTitle)}</h3>
-        <p>${esc(site.about.paragraphs[1])}</p>
-        <p>${esc(site.about.paragraphs[2])}</p>
+        <div class="about-work">
+          <p>${esc(site.about.paragraphs[1])}</p>
+          <p>${esc(site.about.paragraphs[2])}</p>
+        </div>
       </div>
     </section>
 
-    <section class="section" id="studies">
+    <section class="section" id="visit">
       <div class="wrap">
-        <h2>Исследования</h2>
-        <p class="lede">${esc(site.disclaimer)}</p>
-        <div class="folds">${studies}</div>
-        <h3 class="block-next">${esc(site.visit.title)}</h3>
+        <h2>${esc(site.visit.title)}</h2>
         <ol class="steps">${site.visit.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>
         ${optionalLine("Телефон, если отклеился датчик", site.optional.clinicPhone)}
         ${optionalLine("Направление", site.optional.referral)}

@@ -191,6 +191,8 @@ h3 { font-size: 1.05rem; margin: 0 0 0.35rem; }
 .doc-sheet-facts div { display: grid; gap: 0.1rem; }
 .doc-sheet-facts dt { color: var(--muted); font-size: 0.78rem; }
 .doc-sheet-facts dd { margin: 0; }
+.doc-sheet-rows { display: grid; gap: 0.35rem; }
+.doc-sheet-rows p { margin: 0; }
 .doc-sheet-text { margin: 0.9rem 0 0; color: var(--muted); }
 @media (max-width: 767px) {
   .doc-sheet { width: 100%; max-width: 100%; margin: auto auto 0; border-radius: 16px 16px 0 0; max-height: min(88vh, 720px); padding-bottom: calc(1.15rem + env(safe-area-inset-bottom)); }

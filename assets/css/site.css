@@ -290,6 +290,15 @@ h3 { font-size: 1.05rem; margin: 0 0 0.35rem; }
   .tl-mark { width: 40px; height: 40px; }
   .tl-mark svg { width: 20px; height: 20px; }
 }
+@media (min-width: 1024px) {
+  .doc-slider .slider-nav { display: none; }
+  .doc-slider .slider-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; scroll-snap-type: none; scrollbar-width: none; padding-bottom: 0; }
+  .doc-slider .slider-track::-webkit-scrollbar { display: none; height: 0; }
+  .doc-item { flex: none; width: auto; height: auto; min-height: 9.6rem; align-self: stretch; }
+}
+@media (min-width: 1280px) {
+  .doc-slider .slider-track { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .slider-track { scroll-behavior: auto; }

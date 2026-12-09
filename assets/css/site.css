@@ -171,7 +171,7 @@ h3 { font-size: 1.05rem; margin: 0 0 0.35rem; }
 .doc-title { margin: 0; font-weight: 700; line-height: 1.3; }
 .doc-year { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.45rem; margin: 0.15rem 0 0; color: var(--muted); font-size: 0.92rem; line-height: 1.3; }
 .doc-item-live { background: #e7eef3; border-color: #8eb0c8; }
-.doc-badge { display: inline-flex; align-items: center; justify-self: start; width: max-content; min-height: 1.35rem; padding: 0 0.5rem; border-radius: 999px; background: var(--white); color: var(--blue); font-size: 0.75rem; font-weight: 700; line-height: 1; }
+.doc-badge { display: inline-flex; align-items: center; justify-self: start; width: max-content; min-height: 1.35rem; margin-top: 0.5rem; padding: 0 0.5rem; border-radius: 999px; background: var(--white); color: var(--blue); font-size: 0.75rem; font-weight: 700; line-height: 1; }
 .sheet-dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; color: var(--ink); }
 .sheet-dialog[open] { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
 .sheet-dialog::backdrop { background: rgba(15, 30, 45, 0.45); }

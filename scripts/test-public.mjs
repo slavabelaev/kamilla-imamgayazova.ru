@@ -65,7 +65,7 @@ const need = [
   ["docs", index.includes('id="documents"') && index.includes("Оригиналы документов предъявляются по запросу") && !index.includes("на приёме или работодателю") && index.includes('class="slider doc-slider"') && index.includes("slider-track doc-track") && index.includes('aria-label="Документы"') && index.includes("data-prev") && index.includes("data-next") && index.includes('class="doc-item"') && index.includes('id="doc-sheet"') && index.includes('aria-modal="true"') && index.includes("Диплом об окончании ординатуры (с приложением)") && index.includes("Клиническая эхокардиография") && index.includes("Дифференциальный диагноз при широких тахикардиях") && index.includes("коронавирусной инфекции COVID-19") && index.includes("Благодарственное письмо") && index.includes("Всероссийская студенческая олимпиада по хирургии с международным участием") && index.includes(">Диплом<") && index.includes(">Удостоверение ПК<") && index.includes(">2021<")],
   ["document order", (() => {
     const block = index.slice(index.indexOf('id="documents"'), index.indexOf('id="path"'));
-    const seq = ["Аккредитация специалиста", "Ультразвуковая диагностика", "Клиническая эхокардиография", "«Кардиология»", "Цифровой госпиталь", "оценочных процедур", "тахикардиях", "авиационной и космической", "МЕДТРЕЙН", "ординатуры", "ритма и проводимости", "COVID-19", "табака", "врач-лечебник", "олимпиада", "Doctor Update"];
+    const seq = ["doc-item-live", ">Терапия<", ">Функциональная диагностика<", "Ультразвуковая диагностика", "Клиническая эхокардиография", "«Кардиология»", "Цифровой госпиталь", "оценочных процедур", "тахикардиях", "авиационной и космической", "МЕДТРЕЙН", "ординатуры", "ритма и проводимости", "COVID-19", "табака", "врач-лечебник", "олимпиада", "Doctor Update"];
     const at = seq.map((text) => block.indexOf(text));
     return at.every((pos, i) => pos >= 0 && (i === 0 || pos > at[i - 1]));
   })()],
@@ -73,8 +73,8 @@ const need = [
   ["no appendix", !index.includes("prilozhenie")],
   ["no olympiad timeline", !index.includes("Благодарность за участие в олимпиаде")],
   ["no accreditation timeline", !index.includes(">Аккредитация</p>") && !/<ol class="timeline">[\s\S]*?<\/ol>/.exec(index)[0].toLowerCase().includes("аккредит")],
-  ["accreditation block", index.includes('id="accreditation"') && index.includes("Функциональная диагностика") && index.includes("до 2031 года") && index.includes("до 2027 года") && !index.includes("получена в") && !index.includes("Сейчас действует по этим специальностям")],
-  ["no hero accreditation badge", !index.includes("accred-badge") && !index.includes("Аккредитация действует")],
+  ["accreditation cards", !index.includes('id="accreditation"') && !index.includes("accred-card") && (index.match(/class="doc-item doc-item-live"/g) || []).length === 2 && index.includes(">Аккредитация</span>") && index.includes(">Терапия</span>") && index.includes(">Функциональная диагностика</span>") && index.includes("до 2031 года") && index.includes("до 2027 года") && index.includes("class=\"doc-badge\">Действует</span>") && index.includes("бумажного свидетельства нет") && !index.includes("получена в") && !index.includes("Сейчас действует по этим специальностям") && !index.includes("Аккредитация специалиста")],
+  ["no hero accreditation badge", !index.includes("accred-badge") && !index.includes("Аккредитация действует") && !index.includes("<h2>Аккредитация</h2>")],
   ["olympiad document stays", index.includes("олимпиада по хирургии с международным участием")],
   ["brand mark", index.includes('class="brand-mark"') && privacy.includes('class="brand-mark"')],
   ["icons on pages", iconLinks(index) && iconLinks(privacy)]

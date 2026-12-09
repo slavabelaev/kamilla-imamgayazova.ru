@@ -133,7 +133,21 @@ export function renderPage({ site, stats, bookSizes, assets }) {
       <img src="${esc(book.image)}" alt="${esc(`${book.author}. ${book.title}`)}" width="${size.width}" height="${size.height}" loading="lazy" decoding="async">
     </button>`;
   }).join("");
-  const docs = site.publicDocuments.map((doc) => {
+  const accreditationCard = (() => {
+    const rows = JSON.stringify((site.accreditation?.items || []).map((item) => ({
+      specialty: item.specialty,
+      line: item.validUntil ? `действует до ${item.validUntil} года` : "действует"
+    })));
+    return `<button class="doc-item" type="button" data-document aria-haspopup="dialog" aria-controls="doc-sheet" data-type="Аккредитация специалиста" data-full-title="Терапия, функциональная диагностика" data-rows="${esc(rows)}" data-description="Электронная запись об аккредитации специалиста в Федеральном регистре медицинских работников; бумажного свидетельства нет.">
+      <span class="doc-icon">${ICONS.shield}</span>
+      <span class="doc-copy">
+        <span class="doc-type">Аккредитация специалиста</span>
+        <span class="doc-title">Терапия, функциональная диагностика</span>
+        <span class="doc-year">Действует</span>
+      </span>
+    </button>`;
+  })();
+  const docs = accreditationCard + site.publicDocuments.map((doc) => {
     return `<button class="doc-item" type="button" data-document aria-haspopup="dialog" aria-controls="doc-sheet" data-type="${esc(doc.type)}" data-full-title="${esc(doc.title)}" data-org="${esc(doc.org)}" data-city="${esc(doc.city)}" data-period="${esc(doc.period)}" data-hours="${esc(doc.hours)}" data-description="${esc(doc.description)}">
       <span class="doc-icon">${ICONS[doc.icon] || ICONS.diploma}</span>
       <span class="doc-copy">
@@ -374,6 +388,7 @@ export function renderPage({ site, stats, bookSizes, assets }) {
       <div><dt>Срок</dt><dd id="doc-sheet-period"></dd></div>
       <div id="doc-sheet-hours-row"><dt>Объём</dt><dd id="doc-sheet-hours"></dd></div>
     </dl>
+    <div class="doc-sheet-rows" id="doc-sheet-rows" hidden></div>
     <p class="doc-sheet-text" id="doc-sheet-text"></p>
   </dialog>
 

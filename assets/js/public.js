@@ -121,16 +121,33 @@ const docSheet = document.getElementById("doc-sheet");
 const docSheetClose = document.getElementById("doc-sheet-close");
 let docOpener = null;
 
+function setFact(id, value) {
+  const node = document.getElementById(id);
+  node.textContent = value;
+  node.parentElement.hidden = !value;
+}
+
 function fillDocSheet(button) {
   const text = (name) => button.dataset[name] || "";
   document.getElementById("doc-sheet-type").textContent = text("type");
   document.getElementById("doc-sheet-title").textContent = text("fullTitle");
-  document.getElementById("doc-sheet-org").textContent = text("org");
-  document.getElementById("doc-sheet-city").textContent = text("city");
-  document.getElementById("doc-sheet-period").textContent = text("period");
-  const hours = text("hours");
-  document.getElementById("doc-sheet-hours").textContent = hours;
-  document.getElementById("doc-sheet-hours-row").hidden = !hours;
+  setFact("doc-sheet-org", text("org"));
+  setFact("doc-sheet-city", text("city"));
+  setFact("doc-sheet-period", text("period"));
+  setFact("doc-sheet-hours", text("hours"));
+  const host = document.getElementById("doc-sheet-rows");
+  host.replaceChildren();
+  const raw = text("rows");
+  if (raw) {
+    for (const item of JSON.parse(raw)) {
+      const line = document.createElement("p");
+      line.textContent = `${item.specialty} — ${item.line}`;
+      host.append(line);
+    }
+    host.hidden = false;
+  } else {
+    host.hidden = true;
+  }
   document.getElementById("doc-sheet-text").textContent = text("description");
 }
 

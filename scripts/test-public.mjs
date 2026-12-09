@@ -23,7 +23,7 @@ const need = [
   ["no workplace label", !index.includes("Место работы")],
   ["privacy policy", privacy.includes("Политика обработки персональных данных") && privacy.includes('id="consent"') && privacy.includes("Редакция от 8 декабря 2026") && privacy.includes("formsubmit.co") && privacy.includes("GitHub Pages") && !privacy.toLowerCase().includes("чер" + "новик") && !index.toLowerCase().includes("чер" + "новик") && index.includes('href="/privacy/#consent"') && index.includes('type="checkbox" name="consent"') && !index.includes('name="consent" value="да" checked')],
   ["library slider", index.includes('class="slider library-slider"') && index.includes('role="region"') && index.includes('aria-label="Библиотека"') && index.includes('tabindex="0"') && index.includes('class="book"')],
-  ["timeline 2021", (index.match(/<p class="tl-year">2021<\/p>/g) || []).length === 1 && index.includes('class="tl-list"') && index.includes("Ординатура по терапии") && index.includes("красной зоне") && index.includes("4 месяца") && index.includes("576 часов") && index.includes("Опыт работы с тяжёлыми пациентами") && index.includes("сама объясняю результат")],
+  ["timeline 2021", (index.match(/<p class="tl-year">2021<\/p>/g) || []).length === 1 && index.includes('class="tl-list"') && index.includes("Ординатура по терапии") && index.includes("красной зоне") && index.includes("504 часа") && index.includes("МЕДТРЕЙН") && index.includes("Опыт работы с тяжёлыми пациентами") && index.includes("сама объясняю результат") && index.includes("Призвание") && index.includes(">2018<") && index.includes("РМАНПО") && !index.includes("4 месяца")],
   ["cname", cname.length > 0],
   ["no contraindication notice", !index.includes("Имеются противопоказания") && !index.includes("необходима консультация специалиста")],
   ["no urgent block", !index.includes("Когда звонить 103") && !index.includes("class=\"notice\"") && !index.includes("Боль в груди, которая не проходит") && index.includes("Как проходит запись и приём") && index.includes("При неотложном состоянии звоните 103 или 112")],
@@ -39,8 +39,9 @@ const need = [
   ["docs", index.includes('id="documents"') && index.includes("Оригиналы документов предъявляются по запросу") && !index.includes("на приёме или работодателю") && index.includes('class="slider doc-slider"') && index.includes("slider-track doc-track") && index.includes('aria-label="Документы"') && index.includes("data-prev") && index.includes("data-next") && index.includes('class="doc-item"') && index.includes('id="doc-sheet"') && index.includes('aria-modal="true"') && index.includes("Диплом об окончании ординатуры (с приложением)") && index.includes("Клиническая эхокардиография") && index.includes("Дифференциальный диагноз при широких тахикардиях") && index.includes("коронавирусной инфекции COVID-19") && index.includes("Благодарственное письмо") && index.includes("Всероссийская студенческая олимпиада по хирургии с международным участием") && index.includes(">Диплом<") && index.includes(">Удостоверение ПК<") && index.includes(">2021<")],
   ["document order", (() => {
     const block = index.slice(index.indexOf('id="documents"'), index.indexOf('id="path"'));
-    const at = (text) => block.indexOf(text);
-    return at("ординатуры") < at("эхокардиография") && at("эхокардиография") < at("тахикардиях") && at("тахикардиях") < at("COVID-19") && at("COVID-19") < at("олимпиада");
+    const seq = ["Аккредитация специалиста", "Ультразвуковая диагностика", "Клиническая эхокардиография", "«Кардиология»", "Цифровой госпиталь", "оценочных процедур", "тахикардиях", "авиационной и космической", "МЕДТРЕЙН", "ординатуры", "ритма и проводимости", "COVID-19", "табака", "врач-лечебник", "олимпиада", "Doctor Update"];
+    const at = seq.map((text) => block.indexOf(text));
+    return at.every((pos, i) => pos >= 0 && (i === 0 || pos > at[i - 1]));
   })()],
   ["no document scans", !index.includes("/assets/img/docs/") && !index.includes("doc-dialog") && !index.includes("data-doc=") && !index.includes("doc-note")],
   ["no appendix", !index.includes("prilozhenie")],

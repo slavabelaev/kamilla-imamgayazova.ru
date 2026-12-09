@@ -116,3 +116,61 @@ document.querySelectorAll(".book").forEach((button) => {
   });
 });
 document.getElementById("book-dialog-close")?.addEventListener("click", () => bookDialog.close());
+
+const docSheet = document.getElementById("doc-sheet");
+const docSheetClose = document.getElementById("doc-sheet-close");
+let docOpener = null;
+
+function fillDocSheet(button) {
+  const text = (name) => button.dataset[name] || "";
+  document.getElementById("doc-sheet-type").textContent = text("type");
+  document.getElementById("doc-sheet-title").textContent = text("fullTitle");
+  document.getElementById("doc-sheet-org").textContent = text("org");
+  document.getElementById("doc-sheet-city").textContent = text("city");
+  document.getElementById("doc-sheet-period").textContent = text("period");
+  const hours = text("hours");
+  document.getElementById("doc-sheet-hours").textContent = hours;
+  document.getElementById("doc-sheet-hours-row").hidden = !hours;
+  document.getElementById("doc-sheet-text").textContent = text("description");
+}
+
+function openDocSheet(button) {
+  if (!docSheet) return;
+  docOpener = button;
+  fillDocSheet(button);
+  document.documentElement.classList.add("doc-open");
+  if (!docSheet.open) docSheet.showModal();
+  docSheetClose?.focus();
+}
+
+document.querySelectorAll("[data-document]").forEach((button) => {
+  let startX = 0;
+  let startY = 0;
+  let dragged = false;
+  button.addEventListener("pointerdown", (event) => {
+    startX = event.clientX;
+    startY = event.clientY;
+    dragged = false;
+  });
+  button.addEventListener("pointermove", (event) => {
+    if (Math.hypot(event.clientX - startX, event.clientY - startY) > 10) dragged = true;
+  });
+  button.addEventListener("click", () => {
+    if (dragged) {
+      dragged = false;
+      return;
+    }
+    openDocSheet(button);
+  });
+});
+
+docSheetClose?.addEventListener("click", () => docSheet?.close());
+docSheet?.addEventListener("click", (event) => {
+  if (event.target === docSheet) docSheet.close();
+});
+docSheet?.addEventListener("close", () => {
+  document.documentElement.classList.remove("doc-open");
+  const opener = docOpener;
+  docOpener = null;
+  opener?.focus();
+});

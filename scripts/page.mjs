@@ -80,10 +80,7 @@ function accreditationBlock(accreditation) {
   const items = accreditation?.items || [];
   if (!items.length) return "";
   const rows = items.map((item) => {
-    const when = [
-      item.obtained ? `получена в ${esc(item.obtained)}` : "",
-      item.validUntil ? `до ${esc(item.validUntil)} года` : ""
-    ].filter(Boolean).join(", ");
+    const when = item.validUntil ? `до ${esc(item.validUntil)} года` : "";
     return `<li>
       <p class="accred-name">${esc(item.specialty)}</p>
       <p class="accred-line"><span class="accred-status">действует</span>${when ? `<span class="accred-when">${when}</span>` : ""}</p>
@@ -137,16 +134,14 @@ export function renderPage({ site, stats, bookSizes, assets }) {
     </button>`;
   }).join("");
   const docs = site.publicDocuments.map((doc) => {
-    const org = doc.org ? `<p class="doc-org">${esc(doc.org)}</p>` : "";
-    return `<article class="doc-item">
+    return `<button class="doc-item" type="button" data-document aria-haspopup="dialog" aria-controls="doc-sheet" data-type="${esc(doc.type)}" data-full-title="${esc(doc.title)}" data-org="${esc(doc.org)}" data-city="${esc(doc.city)}" data-period="${esc(doc.period)}" data-hours="${esc(doc.hours)}" data-description="${esc(doc.description)}">
       <span class="doc-icon">${ICONS[doc.icon] || ICONS.diploma}</span>
-      <div>
-        <p class="doc-type">${esc(doc.type)}</p>
-        <p class="doc-title">${esc(doc.title)}</p>
-        ${org}
-        <p class="doc-meta">${esc(doc.meta)}</p>
-      </div>
-    </article>`;
+      <span class="doc-copy">
+        <span class="doc-type">${esc(doc.cardType)}</span>
+        <span class="doc-title">${esc(doc.cardTitle)}</span>
+        <span class="doc-year">${esc(doc.year)}</span>
+      </span>
+    </button>`;
   }).join("");
   const foldMark = `<svg class="fold-icon" viewBox="0 0 24 24" aria-hidden="true"><path ${stroke} d="m6 9 6 6 6-6"/></svg>`;
   const studies = site.studies.map((study) => `
@@ -368,6 +363,19 @@ export function renderPage({ site, stats, bookSizes, assets }) {
   <nav class="dock cta-row" aria-label="Быстрые действия">
     ${ctaRow(c)}
   </nav>
+
+  <dialog class="doc-sheet" id="doc-sheet" aria-modal="true" aria-labelledby="doc-sheet-title">
+    <div class="doc-sheet-bar"><button class="sheet-close" type="button" id="doc-sheet-close">Закрыть</button></div>
+    <p class="doc-sheet-type" id="doc-sheet-type"></p>
+    <h3 id="doc-sheet-title"></h3>
+    <dl class="doc-sheet-facts">
+      <div><dt>Организация</dt><dd id="doc-sheet-org"></dd></div>
+      <div><dt>Город</dt><dd id="doc-sheet-city"></dd></div>
+      <div><dt>Срок</dt><dd id="doc-sheet-period"></dd></div>
+      <div id="doc-sheet-hours-row"><dt>Объём</dt><dd id="doc-sheet-hours"></dd></div>
+    </dl>
+    <p class="doc-sheet-text" id="doc-sheet-text"></p>
+  </dialog>
 
   <dialog class="book-dialog" id="book-dialog" aria-labelledby="book-dialog-title">
     <button class="sheet-close" type="button" id="book-dialog-close">Закрыть</button>

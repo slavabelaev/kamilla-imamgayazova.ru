@@ -36,7 +36,7 @@ const need = [
   ["no sputnik", !/спутник/i.test(index)],
   ["about", index.includes("Я выросла в семье врачей")],
   ["online", index.includes("Онлайн-консультация")],
-  ["docs", index.includes('id="documents"') && index.includes("Оригиналы документов предъявляются по запросу") && !index.includes("на приёме или работодателю") && index.includes('class="slider doc-slider"') && index.includes("slider-track doc-track") && index.includes('aria-label="Документы"') && index.includes("data-prev") && index.includes("data-next") && index.includes("Диплом об окончании ординатуры, с приложением") && index.includes("Клиническая эхокардиография") && index.includes("Дифференциальный диагноз при широких тахикардиях") && index.includes("коронавирусной инфекции COVID-19") && index.includes("Благодарственное письмо") && index.includes("Всероссийская студенческая олимпиада по хирургии с международным участием")],
+  ["docs", index.includes('id="documents"') && index.includes("Оригиналы документов предъявляются по запросу") && !index.includes("на приёме или работодателю") && index.includes('class="slider doc-slider"') && index.includes("slider-track doc-track") && index.includes('aria-label="Документы"') && index.includes("data-prev") && index.includes("data-next") && index.includes('class="doc-item"') && index.includes('id="doc-sheet"') && index.includes('aria-modal="true"') && index.includes("Диплом об окончании ординатуры (с приложением)") && index.includes("Клиническая эхокардиография") && index.includes("Дифференциальный диагноз при широких тахикардиях") && index.includes("коронавирусной инфекции COVID-19") && index.includes("Благодарственное письмо") && index.includes("Всероссийская студенческая олимпиада по хирургии с международным участием") && index.includes(">Диплом<") && index.includes(">Удостоверение ПК<") && index.includes(">2021<")],
   ["document order", (() => {
     const block = index.slice(index.indexOf('id="documents"'), index.indexOf('id="path"'));
     const at = (text) => block.indexOf(text);
@@ -46,7 +46,7 @@ const need = [
   ["no appendix", !index.includes("prilozhenie")],
   ["no olympiad timeline", !index.includes("Благодарность за участие в олимпиаде")],
   ["no accreditation timeline", !index.includes(">Аккредитация</p>") && !/<ol class="timeline">[\s\S]*?<\/ol>/.exec(index)[0].toLowerCase().includes("аккредит")],
-  ["accreditation block", index.includes('id="accreditation"') && index.includes("Функциональная диагностика") && index.includes("до 2031 года") && index.includes("до 2027 года") && index.includes("получена в 2022") && !index.includes("Сейчас действует по этим специальностям")],
+  ["accreditation block", index.includes('id="accreditation"') && index.includes("Функциональная диагностика") && index.includes("до 2031 года") && index.includes("до 2027 года") && !index.includes("получена в") && !index.includes("Сейчас действует по этим специальностям")],
   ["no hero accreditation badge", !index.includes("accred-badge") && !index.includes("Аккредитация действует")],
   ["olympiad document stays", index.includes("олимпиада по хирургии с международным участием")],
   ["brand mark", index.includes('class="brand-mark"') && privacy.includes('class="brand-mark"')],

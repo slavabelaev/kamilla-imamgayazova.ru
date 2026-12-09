@@ -98,7 +98,10 @@ h3 { font-size: 1.05rem; margin: 0 0 0.35rem; }
 .icon-btn svg { width: 22px; height: 22px; display: block; }
 .icon-btn-tg { background: #2AABEE; }
 .icon-btn-wa { background: #25D366; }
-.icon-btn-phone, .icon-btn-mail { background: var(--blue); }
+.icon-btn-phone { background: var(--blue); }
+.icon-btn-mail { background: #E66C12; color: #fff; }
+.icon-btn-mail:hover,
+.icon-btn-mail:focus-visible { background: #C65E10; color: #fff; }
 .call-grid { display: grid; gap: 1.4rem; align-items: start; }
 .call-copy p { margin: 0.7rem 0 0; }
 .call-actions { margin-top: 1rem; }

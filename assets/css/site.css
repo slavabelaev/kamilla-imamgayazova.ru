@@ -161,21 +161,15 @@ h3 { font-size: 1.05rem; margin: 0 0 0.35rem; }
 .slider::before { left: 0; background: linear-gradient(to right, var(--paper), transparent); }
 .slider::after { right: 0; background: linear-gradient(to left, var(--paper), transparent); }
 .cover-reel { align-items: flex-end; }
-.book { flex: 0 0 auto; width: auto; height: auto; display: block; border: 0; padding: 0; margin: 0; background: none; line-height: 0; cursor: pointer; scroll-snap-align: start; }
-.cover-reel .book img { height: var(--cover-h); width: auto; max-width: none; border-radius: 2px; box-shadow: 0 6px 16px rgba(15, 61, 94, 0.12); }
-.library-slider { max-width: none; }
-.library-slider .slider-nav { width: min(1040px, calc(100% - 2rem)); margin-inline: auto; }
-.library-slider::before, .library-slider::after { display: none; }
-.library-slider .slider-track { scroll-snap-type: none; padding-inline: max(1rem, calc((100% - 1040px) / 2)); scroll-padding-inline: max(1rem, calc((100% - 1040px) / 2)); scrollbar-width: none; }
-.library-slider .slider-track::-webkit-scrollbar { height: 0; display: none; }
-.library-slider .book { flex: 0 0 160px; width: 160px; scroll-snap-align: none; }
-.library-slider .cover-reel .book img { width: 100%; height: auto; max-width: none; }
+.book { flex: 0 0 auto; width: auto; height: auto; display: block; border: 0; padding: 0; margin: 0; background: none; line-height: 0; cursor: pointer; scroll-snap-align: start; touch-action: pan-x; }
+.cover-reel .book img { height: var(--cover-h); width: auto; max-width: none; object-fit: contain; border-radius: 2px; box-shadow: 0 6px 16px rgba(15, 61, 94, 0.12); }
+.library-slider, .doc-slider { max-width: none; }
+.library-slider .slider-nav, .doc-slider .slider-nav { width: min(1040px, calc(100% - 2rem)); margin-inline: auto; }
+.library-slider::before, .library-slider::after, .doc-slider::before, .doc-slider::after { display: none; }
+.library-slider .slider-track, .doc-slider .slider-track { scroll-snap-type: x proximity; padding-inline: max(1rem, calc((100% - 1040px) / 2)); scroll-padding-inline: max(1rem, calc((100% - 1040px) / 2)); scrollbar-width: none; }
+.library-slider .slider-track::-webkit-scrollbar, .doc-slider .slider-track::-webkit-scrollbar { height: 0; display: none; }
 .doc-caption { margin: -0.15rem 0 1rem; color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
-.doc-slider { max-width: none; }
-.doc-slider .slider-nav { width: min(1040px, calc(100% - 2rem)); margin-inline: auto; }
-.doc-slider::before, .doc-slider::after { display: none; }
-.doc-slider .slider-track { align-items: stretch; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x; padding-inline: max(1rem, calc((100% - 1040px) / 2)); scroll-padding-inline: max(1rem, calc((100% - 1040px) / 2)); }
-.doc-slider .slider-track::-webkit-scrollbar { height: 0; display: none; }
+.doc-slider .slider-track { align-items: stretch; }
 .doc-slider .slider-track:focus { outline: none; }
 .doc-slider .slider-track:focus-visible { outline: 1px solid rgba(11, 58, 91, 0.35); outline-offset: 2px; }
 .doc-item { flex: 0 0 85%; width: 85%; box-sizing: border-box; scroll-snap-align: start; display: flex; gap: 0.75rem; align-items: flex-start; background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem 0.9rem; font: inherit; color: inherit; text-align: left; cursor: pointer; touch-action: pan-x; }
@@ -271,11 +265,8 @@ h3 { font-size: 1.05rem; margin: 0 0 0.35rem; }
   .menu-btn { display: none; }
   .nav-inner { flex-wrap: nowrap; min-height: 4rem; }
   .slider-nav { display: flex; justify-content: flex-end; gap: 0.4rem; margin-bottom: 0.35rem; }
-  .library-slider .book { flex-basis: 220px; width: 220px; }
-  .library-slider .slider-track { scrollbar-width: thin; }
-  .library-slider .slider-track::-webkit-scrollbar { display: block; height: 8px; }
-  .doc-slider .slider-track { scrollbar-width: none; }
-  .doc-slider .slider-track::-webkit-scrollbar { display: none; height: 0; }
+  .library-slider .slider-track, .doc-slider .slider-track { scrollbar-width: thin; }
+  .library-slider .slider-track::-webkit-scrollbar, .doc-slider .slider-track::-webkit-scrollbar { display: block; height: 8px; }
   .doc-item { flex-basis: 20.5rem; width: 20.5rem; }
   .nav-links { display: flex; flex: none; width: auto; gap: 0.4rem; margin-left: auto; padding: 0; }
   .brand { flex: none; min-width: max-content; }

@@ -425,7 +425,7 @@ export function renderPage({ site, stats, bookSizes, assets }) {
   <footer class="site-footer">
     <div class="wrap">
       <p class="footer-line"><span class="footer-keep">© 2026 ${esc(person.fullName)}<span class="sep" aria-hidden="true">·</span></span><span class="footer-rest">${esc(person.city)}</span></p>
-      <p class="footer-line"><span class="footer-keep"><a href="/files/imamgayazova-kardiolog-rezume.pdf" target="_blank" rel="noopener">Резюме</a><span class="sep" aria-hidden="true">·</span></span><span class="footer-rest"><a href="/privacy/">Персональные данные</a></span></p>
+      <p class="footer-line"><a href="/privacy/">Персональные данные</a></p>
     </div>
   </footer>
   <nav class="dock cta-row" aria-label="Быстрые действия">

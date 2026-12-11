@@ -7,9 +7,7 @@ const textExt = new Set([".md", ".html", ".js", ".mjs", ".cjs", ".css", ".json",
 const skipText = new Set([
   "package-lock.json"
 ]);
-const publicPdfs = new Set([
-  "files/imamgayazova-kardiolog-rezume.pdf"
-]);
+const publicPdfs = new Set();
 
 function tracked() {
   return execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "buffer" })

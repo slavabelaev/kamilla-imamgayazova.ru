@@ -113,10 +113,7 @@ export function jobOfferFormMarkup({ email, telegramHref, phoneHref = "", whatsa
   });
 }
 
-export function employerFormMarkup({ email, telegramHref, source, requestAccess, idPrefix = "job" }) {
-  const access = requestAccess
-    ? `<label class="check"><input type="checkbox" name="access" value="да"><span>Прошу прислать доступ к резюме и документам</span></label>`
-    : "";
+export function employerFormMarkup({ email, telegramHref, source, idPrefix = "job" }) {
   return shell({
     kind: "employer",
     subject: "Сайт: обращение работодателя",
@@ -146,8 +143,7 @@ export function employerFormMarkup({ email, telegramHref, source, requestAccess,
           <option>Другое</option>
         </select>
       </p>
-      <p class="field"><label for="${idPrefix}-message">Комментарий</label><textarea id="${idPrefix}-message" name="message" maxlength="2000"></textarea></p>
-      ${access}`
+      <p class="field"><label for="${idPrefix}-message">Комментарий</label><textarea id="${idPrefix}-message" name="message" maxlength="2000"></textarea></p>`
   });
 }
 
@@ -173,7 +169,6 @@ const LABELS = {
   format: "Формат",
   city: "Город",
   terms: "Условия / доход",
-  access: "Доступ к резюме и документам",
   consent: "Согласие на обработку персональных данных"
 };
 
